@@ -2385,11 +2385,12 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       <div class="hdbody" id="ahdset" data-hd="set" hidden>
       <div class="maxrow">
         <p id="amaxText"></p>
-        <div class="stepper" role="group" aria-label="Рабочий максимум скручиваний">
+        <div class="stepper" role="group" id="amaxGrp" aria-label="Рабочий максимум скручиваний">
           <button type="button" data-act="cmax-" data-c="a" aria-label="Уменьшить">−</button>
           <output id="amaxOut">20</output>
           <button type="button" data-act="cmax+" data-c="a" aria-label="Увеличить">+</button>
         </div>
+        <div class="modebox" id="avariant"></div>
         <div class="modebox" id="amode"></div>
       </div>
 
@@ -2397,7 +2398,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         <span><i></i>Запланировано, нажми после подхода</span>
         <span><i class="d"></i>Выполнено</span>
         <span><i class="p"></i>Меньше плана</span>
-        <span><i class="h"></i>Секунды: планка и «лодочка»</span>
+        <span id="alegH"><i class="h"></i>Секунды: планка и «лодочка»</span>
       </div>
       </div>
     </section>
@@ -2410,8 +2411,8 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         <button type="button" class="pchip" data-act="hd" data-w="rules" aria-expanded="false" aria-controls="aftrules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16z"/><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19"/></svg><span>Правила</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
       </div>
       <div class="hdbody" id="aftring" data-hd="ring" hidden><div id="aring"></div></div>
-      <div class="hdbody rules" id="aftrules" data-hd="rules" hidden><p class="rules-t">Правила для пресса</p>
-      <ul>
+      <div class="hdbody rules" id="aftrules" data-hd="rules" hidden><p class="rules-t" id="arulesT">Правила для пресса</p>
+      <ul id="arulesFloor">
         <li>Максимум считается в скручиваниях: сколько чистых повторений выходит за один подход. От него строятся все упражнения.</li>
         <li>Не доходи до отказа: заканчивай подход, когда в запасе ещё 2–3 повторения.</li>
         <li>Во всех упражнениях лёжа на спине поясница прижата к полу. Если она отрывается, уменьши амплитуду или согни колени.</li>
@@ -2419,6 +2420,18 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         <li>Дыши ровно: выдох на подъёме, задерживать дыхание не нужно.</li>
         <li>«Супермен» и «мёртвый жук» укрепляют спину и учат держать корпус ровно — они нужны, даже если цель только пресс.</li>
         <li>Во время беременности и после родов, при болях в пояснице или после операций на животе и спине сначала посоветуйся с врачом.</li>
+        <li>Тренировки идут подряд, а не по дням недели. Пропустил день — ничего не сгорает, просто продолжай со следующей.</li>
+      </ul>
+      <ul id="arulesBar" hidden>
+        <li>Максимум считается в подъёмах коленей в висе: сколько чистых повторений без раскачки выходит за один подход, колени поднимаются выше пояса. От этого числа строятся все упражнения.</li>
+        <li>Вис на прямых руках, хват на ширине плеч. Плечи не висят у ушей: слегка опусти лопатки.</li>
+        <li>Поднимай ноги прессом, а не махом: наверху подкрути таз, вниз опускай медленно, за 2–3 секунды.</li>
+        <li>Начало раскачивать — замри внизу на секунду, потом продолжай.</li>
+        <li>Не доходи до отказа: заканчивай подход, когда в запасе ещё 2–3 повторения.</li>
+        <li>Если хват устаёт раньше пресса, делай подходы короче или возьми лямки. В день подтягиваний качай пресс после них, а не перед ними.</li>
+        <li>Упражнения на полу — «супермен», велосипед, «мёртвый жук» и планка — дают отдохнуть хвату и укрепляют спину.</li>
+        <li>Дыши ровно: выдох, когда поднимаешь ноги.</li>
+        <li>При болях в плечах или пояснице, во время беременности и после операций на животе и спине сначала посоветуйся с врачом.</li>
         <li>Тренировки идут подряд, а не по дням недели. Пропустил день — ничего не сгорает, просто продолжай со следующей.</li>
       </ul>
       </div>
@@ -2725,7 +2738,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   var DONATE = "https://www.donationalerts.com/r/denstar02";
   var CONSENT_V = "2026-10-17";   // поменяй дату, если существенно изменишь согласие, — все подтвердят заново
   // версия: APP_MAJOR — крупные изменения, APP_BUILD_N — номер сборки, каждая новая прибавляет сотую
-  var APP_MAJOR = 3, APP_BUILD_N = 9;
+  var APP_MAJOR = 3, APP_BUILD_N = 10;
   var APP_VERSION = (APP_MAJOR + APP_BUILD_N / 100).toFixed(2);
   var APP_BUILD = APP_MAJOR * 100 + APP_BUILD_N;   // 1.35 → 135, 2.01 → 201
   var KEY = "pullups-v1", TKEY = "pullups-tab", THKEY = "pullups-theme";
@@ -2760,7 +2773,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   normalizeTab();
   var SETS = ["подход","подхода","подходов"];
   // тип дня: 0 — смазка канавки, 1 — удержания и подходы, 2 — лесенки/тест
-  function fresh(){ return {v:4, profile:{name:"", photo:""}, fin:{}, lastEvent:null, notes:{}, reacts:{}, feed:[], onb:{done:false}, updatedAt:0, mode:{pull:"short", push:"short", squat:"short", abs:"short", stretch:"short", cardio:"short"}, variant:{push:"classic", cardio:"home"}, start:null, timer:null, p:{startMax:15, max:null, tests:{}}, s:{startMax:25, max:null, tests:{}}, b:{startMax:12, max:null, tests:{}}, g:{startMax:12, max:null, tests:{}, weight:0, autoAt:0}, a:{startMax:20, max:null, tests:{}}, bw:{}, h:{startMax:6, max:null, tests:{}}, j:{startMax:3, max:null, tests:{}}, r:{startMax:3, max:null, tests:{}}, t:{front:40, side:45, tests:{}}, u:{startMax:4, max:null, tests:{}, legacy:0}, custom:{progs:[], cur:null, mount:{pull:null, push:null, squat:null, abs:null, cardio:null, stretch:null}}, startMax:4, test4:null, test8:null, logs:{}, times:{}, cycles:[]}; }
+  function fresh(){ return {v:4, profile:{name:"", photo:""}, fin:{}, lastEvent:null, notes:{}, reacts:{}, feed:[], onb:{done:false}, updatedAt:0, mode:{pull:"short", push:"short", squat:"short", abs:"short", stretch:"short", cardio:"short"}, variant:{push:"classic", cardio:"home", abs:"floor"}, start:null, timer:null, p:{startMax:15, max:null, tests:{}}, s:{startMax:25, max:null, tests:{}}, b:{startMax:12, max:null, tests:{}}, g:{startMax:12, max:null, tests:{}, weight:0, autoAt:0}, a:{startMax:20, max:null, tests:{}}, k:{startMax:8, max:null, tests:{}}, bw:{}, h:{startMax:6, max:null, tests:{}}, j:{startMax:3, max:null, tests:{}}, r:{startMax:3, max:null, tests:{}}, t:{front:40, side:45, tests:{}}, u:{startMax:4, max:null, tests:{}, legacy:0}, custom:{progs:[], cur:null, mount:{pull:null, push:null, squat:null, abs:null, cardio:null, stretch:null}}, startMax:4, test4:null, test8:null, logs:{}, times:{}, cycles:[]}; }
   function normalize(s){
     var f = fresh();
     if(!s || typeof s !== "object") return f;
@@ -2833,7 +2846,8 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     });
     f.mode.cardio = "short";
     f.variant = {push: (s.variant && s.variant.push === "board") ? "board" : "classic",
-      cardio: (s.variant && ["home", "rope", "run"].indexOf(s.variant.cardio) >= 0) ? s.variant.cardio : "home"};
+      cardio: (s.variant && ["home", "rope", "run"].indexOf(s.variant.cardio) >= 0) ? s.variant.cardio : "home",
+      abs: (s.variant && s.variant.abs === "bar") ? "bar" : "floor"};
     var U0 = s.u && typeof s.u === "object" ? s.u : {};
     f.u = {
       legacy: U0.legacy == null ? null : clampInt(U0.legacy, 0, 100000, 0),
@@ -2880,7 +2894,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       tests: (T.tests && typeof T.tests === "object" && !Array.isArray(T.tests)) ? T.tests : {},
       cyc: clampInt(T.cyc, 0, 99, 0), hist: cycHist(T.hist)
     };
-    [["p", 15], ["s", 25], ["b", 12], ["g", 12], ["h", 6], ["j", 3], ["r", 3], ["a", 20]].forEach(function(pair){
+    [["p", 15], ["s", 25], ["b", 12], ["g", 12], ["h", 6], ["j", 3], ["r", 3], ["a", 20], ["k", 8]].forEach(function(pair){
       var src = s[pair[0]] && typeof s[pair[0]] === "object" ? s[pair[0]] : {};
       f[pair[0]] = {
         startMax: clampInt(src.startMax, 1, 500, pair[1]),
@@ -2906,6 +2920,9 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var miss = {};
     if(!(s.a && typeof s.a === "object")) miss.a = 1;
     if(!(s.mode && typeof s.mode === "object" && (s.mode.abs === "short" || s.mode.abs === "day"))) miss.abs = 1;
+    // в копии от версии до 3.10 нет пресса на турнике: ни программы, ни выбранного варианта
+    if(!(s.k && typeof s.k === "object")) miss.k = 1;
+    if(!(s.variant && (s.variant.abs === "floor" || s.variant.abs === "bar"))) miss.vabs = 1;
     try { Object.defineProperty(f, "_miss", {value: miss, enumerable: false, configurable: true, writable: true}); } catch(e){}
     return f;
   }
@@ -2964,10 +2981,10 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   // не откатится дома, даже если дома потом нажали «Оставить как есть» или переключили режим.
   var CLK = (function(){
     var a = [];
-    ["u", "p", "s", "b", "g", "h", "j", "r", "a"].forEach(function(c){ ["startMax", "max", "weight"].forEach(function(f){ a.push(c + "." + f); }); });
+    ["u", "p", "s", "b", "g", "h", "j", "r", "a", "k"].forEach(function(c){ ["startMax", "max", "weight"].forEach(function(f){ a.push(c + "." + f); }); });
     ["front", "side"].forEach(function(f){ a.push("t." + f); });
     ["pull", "push", "squat", "abs", "dumb", "stretch", "cardio"].forEach(function(f){ a.push("mode." + f); });
-    ["push", "cardio"].forEach(function(f){ a.push("variant." + f); });
+    ["push", "cardio", "abs"].forEach(function(f){ a.push("variant." + f); });
     return a;
   })(), CLKB = null;
   function clkGet(st, p){ var i = p.indexOf("."), o = st && st[p.slice(0, i)]; return o && typeof o === "object" ? o[p.slice(i + 1)] : undefined; }
@@ -3197,9 +3214,11 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var LIMB = ' fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"';
     if(pr.panel) add("rect", 'x="16" y="10" width="128" height="98" rx="4" fill="var(--fig-block)"');
     if(pr.top) add("rect", 'x="26" y="6" width="108" height="108" rx="8" fill="var(--fig-block)"');
-    if(pr.bar == null && !pr.top) add("line", 'x1="-20" y1="111" x2="180" y2="111" stroke="var(--steel)" stroke-width="3"');
+    if(pr.bar == null && !pr.top && !pr.rod) add("line", 'x1="-20" y1="111" x2="180" y2="111" stroke="var(--steel)" stroke-width="3"');
     if(pr.wall != null) add("line", 'x1="' + pr.wall + '" y1="8" x2="' + pr.wall + '" y2="111" stroke="var(--steel)" stroke-width="4" stroke-linecap="round"');
     if(pr.bar != null) add("line", 'x1="14" y1="' + pr.bar + '" x2="146" y2="' + pr.bar + '" stroke="var(--steel)" stroke-width="5" stroke-linecap="round"');
+    // перекладина сбоку: короткий отрезок над кистями
+    if(pr.rod) add("line", 'x1="' + pr.rod[0] + '" y1="' + pr.rod[2] + '" x2="' + pr.rod[1] + '" y2="' + pr.rod[2] + '" stroke="var(--steel)" stroke-width="5" stroke-linecap="round"');
     (pr.blocks || []).forEach(function(b){
       add("rect", 'x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="2.5" fill="var(--fig-block)" stroke="var(--steel)" stroke-width="2"');
     });
@@ -3247,6 +3266,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       if(pr.rope){ pt(J.A[2][0] - 14, 4); pt(J.B[2][0] + 14, 112); }
     }
     if(pr.bar != null){ pt(14, pr.bar - 4); pt(146, pr.bar + 4); }
+    else if(pr.rod){ pt(pr.rod[0] - 3, pr.rod[2] - 4); pt(pr.rod[1] + 3, pr.rod[2] + 4); }
     else if(!pr.top) pt(x0, 113);
     if(pr.wall != null) pt(pr.wall, y0);
     (pr.blocks || []).forEach(function(b){ pt(b[0], b[1]); pt(b[0] + b[2], b[1] + b[3]); });
@@ -3256,7 +3276,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     w = Math.max(w, h * 4 / 3, 92); h = w * 3 / 4;
     if(w > 160){ w = 160; h = 120; }
     var x = cx - w / 2, y = cy - h / 2;
-    if(!pr.top && pr.bar == null && y + h < 116) y = 116 - h;   // пол всегда виден у нижнего края
+    if(!pr.top && pr.bar == null && !pr.rod && y + h < 116) y = 116 - h;   // пол всегда виден у нижнего края
     def._vb = [fr1(x), fr1(y), fr1(w), fr1(h)].join(" ");
     return def._vb;
   }
@@ -3570,6 +3590,30 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     hollow: {v: "s", d: 4, still: 0,
       label: "«Лодочка»: плечи и прямые ноги над полом, поясница прижата", k: [AB_HL, fK(AB_HL, {t: -76, l: [112, 0, 0], r: [111, 0, 0]})]}
   });
+  // ---- пресс на турнике: сбоку кисти на перекладине, корпус висит под ней ----
+  var HB = {rod: [56, 100, 20]};
+  var HS = {p: [80, 82], t: 0, n: 20, a: {x: 75, y: 22}, b: {x: 74, y: 22}, l: [1, 3, -40], r: [-1, 2, -40]};
+  var HS_KN = fK(HS, {p: [80, 80], t: -6, c: -2, n: 24, l: [106, 106, -30], r: [104, 104, -30]});
+  var HS_TK = fK(HS, {p: [79, 79], t: -9, c: -3, n: 26, l: [128, 122, -30], r: [126, 120, -30]});
+  var HS_LG = fK(HS, {p: [78, 80], t: -12, c: -2, n: 26, l: [90, 0, -60], r: [88, 0, -60]});
+  // косые подъёмы — вид спереди: колени уходят вверх и в сторону, по очереди вправо и влево
+  var HFO = {p: [80, 77], a: {x: 54, y: 21}, b: {x: 106, y: 21}, l: [3, 8, .42], r: [3, 8, .42]};
+  var HFO_R = fK(HFO, {p: [77, 71], t: 6, l: [-124, -128, .3], r: [110, 116, .3]});
+  var HFO_L = fK(HFO, {p: [83, 71], t: -6, l: [110, 116, .3], r: [-124, -128, .3]});
+  (function(o){ for(var k in o) FIGS[k] = o[k]; })({
+    hknee: {v: "s", d: 3, at: [0, .38, .5, .88], pr: HB, still: .44,
+      label: "Подъём коленей в висе: колени выше пояса, таз подкручивается, вниз — медленно", k: [HS, HS_KN, HS_KN, HS]},
+    hkneeslow: {v: "s", d: 6, at: [0, .34, .5, .96], pr: HB, still: .42,
+      label: "Медленный подъём коленей в висе: две секунды вверх, задержка, три секунды вниз", k: [HS, HS_KN, HS_KN, HS]},
+    hleg: {v: "s", d: 3.6, at: [0, .36, .46, .92], pr: HB, still: .42,
+      label: "Подъём прямых ног в висе до горизонтали, вниз — медленно", k: [HS, HS_LG, HS_LG, HS]},
+    hobl: {v: "f", d: 4.4, at: [0, .2, .3, .5, .7, .8], pr: {bar: 20, grip: [54, 106]}, still: .25,
+      label: "Косой подъём коленей: колени тянутся вверх и в сторону, по очереди вправо и влево", k: [HFO, HFO_R, HFO_R, HFO, HFO_L, HFO_L]},
+    htuck: {v: "s", d: 4, pr: HB, still: 0,
+      label: "Удержание в висе: колени у груди, руки прямые", k: [HS_TK, fK(HS_TK, {p: [79, 79.6]})]},
+    hlsit: {v: "s", d: 4, pr: HB, still: 0,
+      label: "«Уголок» в висе: прямые ноги на уровне таза, руки прямые", k: [HS_LG, fK(HS_LG, {p: [78, 80.6]})]}
+  });
   // ---------- фигурка крупно ----------
   var FIGV = null;
   function figvOpen(k, title, hint){
@@ -3815,9 +3859,12 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function scrollTo(el){ if(el && el.scrollIntoView) try { el.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "start"}); } catch(e){} }
   function goToCard(key){
-    var cg0 = /^([psubghjra])[dq](\d+)$/.exec(key);
+    var cg0 = /^([psubghjrak])[dq](\d+)$/.exec(key);
     if(cg0){
       var ch0 = CHAINS[cg0[1]];
+      // карточка из другого варианта раздела: сначала переключаем вариант, иначе на экране будет не та программа
+      var vr0 = {p: ["push", "classic"], b: ["push", "board"], a: ["abs", "floor"], k: ["abs", "bar"], h: ["cardio", "home"], j: ["cardio", "rope"], r: ["cardio", "run"]}[cg0[1]];
+      if(vr0 && state.variant && state.variant[vr0[0]] !== vr0[1]){ state.variant[vr0[0]] = vr0[1]; save(); }
       if(TAB !== ch0.cfg.tab){ TAB = ch0.cfg.tab; try { localStorage.setItem(TKEY, TAB); } catch(e){} }
       var rel0 = +cg0[2] - 1 - ch0.off();
       ch0.view = rel0 >= 0 && rel0 < CCOUNT ? rel0 : null; sel = null; render();
@@ -3844,7 +3891,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   var SKEY = "pullups-sound", soundOn = true, audio = null, alerted = null, baseTitle = document.title;
   try { soundOn = localStorage.getItem(SKEY) !== "0"; } catch(e){}
   function dayOfKey(key){
-    var cm0 = /^([psubghjra])([dq])(\d+)$/.exec(key);
+    var cm0 = /^([psubghjrak])([dq])(\d+)$/.exec(key);
     if(cm0) return CHAINS[cm0[1]].build((+cm0[3] - 1) % CCOUNT, cm0[2] === "q" ? "short" : "day");
     var tm0 = /^t([dq])(\d+)$/.exec(key);
     if(tm0) return buildTDay((+tm0[2] - 1) % TCOUNT, tm0[1] === "q" ? "short" : "day");
@@ -3878,11 +3925,11 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var it = itemOf(t.key, t.next); if(!it) return "";
     var mk2 = /^m([a-z]+)_[a-z0-9]+-(\d+)$/.exec(t.key);
     var xk = /^x([a-z0-9]+)-(\d+)$/.exec(t.key);
-    var cm2 = /^([psubghjra])[dq](\d+)$/.exec(t.key);
+    var cm2 = /^([psubghjrak])[dq](\d+)$/.exec(t.key);
     var tm2 = /^t[dq](\d+)$/.exec(t.key);
     var dname = mk2 ? (MTABS[mk2[1]] || "Своя программа") + ", занятие " + mk2[2]
       : xk ? "Своя программа, занятие " + xk[2]
-      : cm2 ? ({p: "Отжимания", s: "Приседания", u: "Турник", b: "Доска", g: "Гантели", h: "Кардио дома", j: "Скакалка", r: "Бег", a: "Пресс"})[cm2[1]] + ", тренировка " + ((+cm2[2] - 1) % CCOUNT + 1)
+      : cm2 ? ({p: "Отжимания", s: "Приседания", u: "Турник", b: "Доска", g: "Гантели", h: "Кардио дома", j: "Скакалка", r: "Бег", a: "Пресс", k: "Пресс на турнике"})[cm2[1]] + ", тренировка " + ((+cm2[2] - 1) % CCOUNT + 1)
       : tm2 ? "Растяжка, занятие " + ((+tm2[1] - 1) % TCOUNT + 1)
       : "Тренировка";
     var all = items(dayOfKey(t.key)), n = 0;
@@ -3984,7 +4031,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     if(/^u[dq]\d+$/.test(key)) return "pull";
     if(/^[pb][dq]\d+$/.test(key)) return "push";
     if(/^s[dq]\d+$/.test(key)) return "squat";
-    if(/^a[dq]\d+$/.test(key)) return "abs";
+    if(/^[ak][dq]\d+$/.test(key)) return "abs";
     if(/^t[dq]\d+$/.test(key)) return "stretch";
     if(/^g[dq]\d+$/.test(key)) return "dumb";
     if(/^[hjr][dq]\d+$/.test(key)) return "cardio";
@@ -4080,7 +4127,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
 
   // ---------- отмена последнего действия ----------
   var UNDO = [];
-  var UNDO_KEYS = ["logs", "times", "fin", "notes", "cycles", "lastEvent", "feed", "p", "s", "b", "g", "h", "j", "r", "a", "bw", "t", "u", "test4", "test8", "startMax", "variant"];
+  var UNDO_KEYS = ["logs", "times", "fin", "notes", "cycles", "lastEvent", "feed", "p", "s", "b", "g", "h", "j", "r", "a", "k", "bw", "t", "u", "test4", "test8", "startMax", "variant"];
   function undoSnap(){
     var o = {}, i;
     for(i = 0; i < UNDO_KEYS.length; i++){ var k = UNDO_KEYS[i]; if(state[k] !== undefined) o[k] = state[k]; }
@@ -4406,6 +4453,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       if(sum){
         var parts = [cfg.secs ? "выносливость " + C.max() + " мин" : "максимум " + C.max()];
         if(cfg.tab === "push") parts.push(state.variant && state.variant.push === "board" ? "доска" : "классика");
+        if(cfg.tab === "abs") parts.push(absVariant() === "bar" ? "на турнике" : "на полу");
         if(cfg.pre === "g" && state.g.weight) parts.push(state.g.weight + " кг");
         if(cfg.vname) parts.push(cfg.vname.toLowerCase());
         if(!cfg.secs) parts.push(MODES[C.mode()].label.toLowerCase());
@@ -4840,7 +4888,13 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     deadbug: {n: "«Мёртвый жук»", s: "Жук", h: "Лёжа на спине, руки вверх, колени над тазом. Медленно опускай к полу противоположные руку и ногу и возвращай. Поясница всё время прижата. Считается каждая сторона.", a: "deadbug"},
     superman: {n: "«Супермен»", s: "Супермен", h: "Лёжа на животе, подними руки, грудь и ноги на пару сантиметров, задержись на секунду и опустись. Это для спины: корпус крепче, когда мышцы спины работают вместе с прессом.", a: "superman"},
     hollow: {n: "«Лодочка» на спине", s: "Лодочка", h: "Лёжа на спине, поясница прижата. Плечи и прямые ноги над полом, руки тянутся вперёд. Если поясница отрывается — согни колени или подними ноги выше.", a: "hollow"},
-    plank: {n: "Планка", s: "Планка", h: "Упор на предплечьях, тело прямое от пяток до макушки, поясница не провисает, живот подтянут.", a: "plank"}
+    plank: {n: "Планка", s: "Планка", h: "Упор на предплечьях, тело прямое от пяток до макушки, поясница не провисает, живот подтянут.", a: "plank"},
+    // на турнике (bar — подъёмы в висе дают больше опыта и идут в медаль «Уголок»)
+    hknee: {n: "Подъёмы коленей в висе", s: "Колени", h: "Вис на прямых руках, хват на ширине плеч, лопатки чуть опущены. Поднимай колени выше пояса, в конце подкручивая таз вверх, и опускай за 2–3 секунды. Без раскачки: внизу замри на мгновение.", a: "hknee", as: "hkneeslow", bar: 1},
+    hleg: {n: "Подъёмы ног в висе", s: "Ноги", h: "Вис на прямых руках. Прямые ноги поднимай до горизонтали и медленно опускай, не раскачиваясь. Если прямыми не выходит, чуть согни колени, но высоту не теряй.", a: "hleg", bar: 1},
+    hobl: {n: "Косые подъёмы коленей", s: "Косые", h: "Вис на прямых руках. Поднимай колени вверх и в сторону — то к правому локтю, то к левому — и опускай медленно, корпус не раскачивай. Считается каждая сторона.", a: "hobl", bar: 1},
+    htuck: {n: "Колени у груди", s: "Колени у груди", h: "Повисни и подтяни колени к груди, спина чуть скруглена, плечи не поднимаются к ушам. Держи без раскачки и дыши ровно.", a: "htuck", bar: 1},
+    hlsit: {n: "«Уголок» в висе", s: "Уголок", h: "Повисни и подними прямые ноги до горизонтали. Держи, плечи не поднимаются к ушам. Если ноги опускаются, согни колени — получится удержание «колени у груди».", a: "hlsit", bar: 1}
   };
   function absDay(ctx){
     var t = ctx.type, MP = ctx.MP, list = ctx.list, re = ctx.re, b = ctx.block, base = ctx.base, M = ctx.max, groups = [], next = "";
@@ -4900,8 +4954,97 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     hold: {title: "Планка", hint: "", kind: "plank"},
     anim: {rep: "crunch", slow: "crunchslow", hold: "plank"},
     buildDay: absDay,
-    testHint: "Разомнись: 10 спокойных скручиваний и минута отдыха. Потом один подход скручиваний до момента, когда техника начнёт ломаться: поясница отрывается от пола или хочется тянуть голову руками. Сколько чистых повторений вышло — это и есть рабочий максимум."
+    testHint: "Разомнись: 10 спокойных скручиваний и минута отдыха. Потом один подход скручиваний до момента, когда техника начнёт ломаться: поясница отрывается от пола или хочется тянуть голову руками. Сколько чистых повторений вышло — это и есть рабочий максимум.",
+    sibling: "k", siblingName: "На турнике"
   });
+  // ---------- пресс на турнике ----------
+  // рабочий максимум — подъёмы коленей в висе за один подход; упражнения на полу между ними дают отдохнуть хвату
+  function barDay(ctx){
+    var t = ctx.type, MP = ctx.MP, list = ctx.list, re = ctx.re, b = ctx.block, base = ctx.base, M = ctx.max, groups = [], next = "";
+    // в висе устаёт и хват, поэтому в «Подряд» отдых длиннее, чем на полу
+    var day = MP === MODES.day, rest = day ? MP.restSet : 90, gap = day ? MP.restSet : 120;
+    var restHint = day ? MP.setHint : "Отдых полторы минуты между подходами, две — между упражнениями.";
+    function g(ex, sets, reps, kind, extra, name){
+      var e = AB_EX[ex], sec = isSec(kind), row = list(sets, reps, kind, sec ? (day ? MP.holdRest : 90) : rest, gap);
+      row.forEach(function(it){ it.ex = ex; });
+      groups.push({ex: ex, title: (name || e.n) + ": " + sets + " " + plural(sets, SETS) + " по " + reps + (sec ? " " + plural(reps, ["секунде","секунды","секунд"]) : ""),
+        hint: e.h + (extra ? " " + extra : "") + " " + (sec ? (day ? MP.holdHint : "Отдых полторы минуты между подходами.") : restHint),
+        rows: [row], anim: kind === "slow" && e.as ? e.as : e.a});
+    }
+    if(t === "vol"){
+      g("hknee", Math.min(5, 3 + Math.floor(b / 2)), re(base + 0.15), "rep");
+      g("hleg", Math.min(3, 2 + Math.floor(b / 3)), re((base + 0.15) * 0.5), "rep");
+      next = "Следующую тренировку делай завтра или через день.";
+    } else if(t === "slow"){
+      g("hknee", Math.min(4, 2 + Math.floor(b / 3)), re(base), "slow", "Здесь медленно: 2 секунды вверх, задержка наверху и 3 секунды вниз.", "Медленные подъёмы коленей");
+      // «уголок» — во второй половине программы и когда подъёмов коленей уже хватает на него
+      var lsit = M >= 12 && b >= 4;
+      g(lsit ? "hlsit" : "htuck", 3, lsit ? Math.min(15, 5 + 2 * (b - 4)) : Math.min(30, 10 + 3 * b), "sec");
+      g("superman", 3, Math.min(12, 6 + b), "rep");
+      next = "После медленных мышцы могут побаливать: следующую тренировку лучше через день.";
+    } else if(t === "lad"){
+      var rounds = MP.ladRounds(b), order = ["hknee", "bicycle", "hobl", "deadbug"], rows = [];
+      var rr = {hknee: re(base), bicycle: re(base * 1.6), hobl: Math.max(2, 2 * Math.round(re(base) / 2)), deadbug: re(base)};
+      var inR = day ? MP.ladIn : 30, outR = day ? MP.ladOut : 120;
+      for(var q = 0; q < rounds; q++) rows.push(order.map(function(ex, j){
+        var last = j === order.length - 1, lastRound = q === rounds - 1;
+        var it = list(1, rr[ex], "rep", null, last ? (lastRound ? null : outR) : inR)[0];
+        it.lab = AB_EX[ex].s; it.ex = ex;
+        return it;
+      }));
+      groups.push({circ: true, title: rounds + " " + plural(rounds, ["круг","круга","кругов"]) + ": колени, велосипед, косые, «жук»",
+        hint: "Круг — турник и пол по очереди: " + rr.hknee + " подъёмов коленей в висе, " + rr.bicycle + " касаний в велосипеде, " + rr.hobl + " косых подъёмов и " + rr.deadbug + " раз «мёртвого жука». " +
+          "Косые подъёмы: колени тянутся вверх и в сторону, то к правому локтю, то к левому, каждая сторона считается. " +
+          (day ? MP.ladHint : "Между упражнениями 30 секунд — как раз перейти от турника к коврику, между кругами две минуты.") + " На полу поясница прижата.",
+        rows: rows, ladder: true, anim: "hobl"});
+      next = "Следующую тренировку делай завтра или через день.";
+    } else {
+      g("plank", 3, Math.min(60, 20 + 5 * b), "plank");
+      g("htuck", 2, Math.min(20, 8 + 2 * b), "sec");
+      g("hknee", MP.lightSets, Math.max(1, Math.floor(0.3 * M)), "rep");
+      next = "Лёгкая тренировка восстанавливает: следующую можно уже завтра.";
+    }
+    // после последнего подхода дня отдыхать уже не нужно
+    var lg = groups[groups.length - 1], lr = lg.rows[lg.rows.length - 1];
+    lr[lr.length - 1].rest = null;
+    return {no: ctx.i + 1, title: ctx.name(t), groups: groups, next: next};
+  }
+  var BARABS = makeChain({
+    pre: "k", dom: "a", tab: "abs", sibling: "a", siblingName: "На полу",
+    unit: ["повторение","повторения","повторений"],
+    maxLabel: "Рабочий максимум подъёмов коленей в висе",
+    pace: "Пресс на турнике можно качать каждый день или через день, как удобно.",
+    didToday: "качал пресс",
+    names: {vol: "Колени и ноги", slow: "Медленно и удержание", lad: "Круг", easy: "Лёгкая"},
+    form: "", slowHint: "",
+    hold: {title: "Колени у груди", hint: "", kind: "sec"},
+    anim: {rep: "hknee", slow: "hkneeslow", hold: "htuck"},
+    buildDay: barDay,
+    testHint: "Разомнись: повиси 20 секунд, потом 5 спокойных подъёмов коленей и минута отдыха. Потом один подход подъёмов коленей в висе до момента, когда начинает раскачивать или колени уже не доходят до пояса. Сколько чистых повторений вышло — это и есть рабочий максимум."
+  });
+  function absVariant(){ return state.variant && state.variant.abs === "bar" ? "bar" : "floor"; }
+  function absChain(){ return absVariant() === "bar" ? BARABS : ABS; }
+  function absVariantToggle(){
+    var cur = absVariant(), names = {floor: "На полу", bar: "На турнике"};
+    var h = '<span class="seg-label">Вариант</span><div class="seg modeseg" role="radiogroup" aria-label="Вариант программы пресса">';
+    ["floor", "bar"].forEach(function(v){
+      h += '<button type="button" role="radio" data-act="avariant" data-v="' + v + '" aria-checked="' + (cur === v) + '">' + names[v] + '</button>';
+    });
+    return h + '</div>';
+  }
+  function renderAbsVariant(){
+    var box = document.getElementById("avariant");
+    if(box) box.innerHTML = absVariantToggle();
+    var bar = absVariant() === "bar";
+    var lg = document.getElementById("alegH");
+    if(lg) lg.innerHTML = '<i class="h"></i>' + (bar ? "Секунды: удержания в висе и планка" : "Секунды: планка и «лодочка»");
+    var mg = document.getElementById("amaxGrp");
+    if(mg) mg.setAttribute("aria-label", bar ? "Рабочий максимум подъёмов коленей в висе" : "Рабочий максимум скручиваний");
+    var rf = document.getElementById("arulesFloor"), rb = document.getElementById("arulesBar"), rt = document.getElementById("arulesT");
+    if(rf) rf.hidden = bar;
+    if(rb) rb.hidden = !bar;
+    if(rt) rt.textContent = bar ? "Правила для пресса на турнике" : "Правила для пресса";
+  }
   // ---------- кардио: три варианта по инвентарю — дома без инвентаря, скакалка, бег ----------
   // Максимум здесь — выносливость: сколько минут держишь ровный темп без остановки. От него строятся отрезки.
   // Все отметки — в секундах (kind "sec"), итоги считаются в минутах.
@@ -5133,10 +5276,10 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   function cardioMinutes(){ return Math.round(cardioSecs() / 60); }
   // слова для секунд: в кардио это не «удержания»
   function secWord(key, many){ return isCardioKey(key) ? "кардио" : (many ? "удержаний" : "удержания"); }
-  var CHAINS = {p: PUSH, s: SQUAT, u: PULL, b: BOARD, g: DUMB, h: CHOME, j: CROPE, r: CRUN, a: ABS};
-  function chainOfTab(){ return TAB === "squat" ? SQUAT : TAB === "abs" ? ABS : TAB === "dumb" ? DUMB : TAB === "pull" ? PULL : TAB === "cardio" ? cardioChain() : pushChain(); }
-  // кнопки общей панели: «p» — текущий вариант отжиманий, «c» — текущий вариант кардио
-  function chainBy(pre){ return pre === "p" ? pushChain() : pre === "c" ? cardioChain() : CHAINS[pre]; }
+  var CHAINS = {p: PUSH, s: SQUAT, u: PULL, b: BOARD, g: DUMB, h: CHOME, j: CROPE, r: CRUN, a: ABS, k: BARABS};
+  function chainOfTab(){ return TAB === "squat" ? SQUAT : TAB === "abs" ? absChain() : TAB === "dumb" ? DUMB : TAB === "pull" ? PULL : TAB === "cardio" ? cardioChain() : pushChain(); }
+  // кнопки общей панели: «p» — текущий вариант отжиманий, «c» — текущий вариант кардио, «a» — текущий вариант пресса
+  function chainBy(pre){ return pre === "p" ? pushChain() : pre === "c" ? cardioChain() : pre === "a" ? absChain() : CHAINS[pre]; }
 
   // ---------- свои программы ----------
   var custView = {};
@@ -5929,14 +6072,14 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       rows.push({tab: tab, title: title, line: (unitWord || "Тренировка") + " " + (i + 1) + " из " + total + ", " + (w.title || "").toLowerCase(),
         done: st.done, plan: st.plan, key: key, today: dayStamp(state.times[key]) === today, fin: fin});
     }
-    [["pull", PULL], ["push", pushChain()], ["squat", SQUAT], ["abs", ABS], ["dumb", DUMB]].forEach(function(pair){
+    [["pull", PULL], ["push", pushChain()], ["squat", SQUAT], ["abs", absChain()], ["dumb", DUMB]].forEach(function(pair){
       var tab = pair[0], C = pair[1], mp = mountedProg(tab);
       if(mp){
         var mi = mountedCurrent(tab, mp);
         add(tab, MTABS[tab] + ": " + mp.name, mi, mountedBuild(tab, mp, mi), mountedKey(tab, mp, mi), custCount(mp), "Занятие");
       } else {
         var i = C.current();
-        add(tab, MTABS[tab] + (tab === "push" && state.variant && state.variant.push === "board" ? ", доска" : ""), i, C.build(i), C.key(i), CCOUNT);
+        add(tab, MTABS[tab] + (tab === "push" && state.variant && state.variant.push === "board" ? ", доска" : tab === "abs" && absVariant() === "bar" ? " на турнике" : ""), i, C.build(i), C.key(i), CCOUNT);
       }
     });
     var cmp = mountedProg("cardio");
@@ -6107,6 +6250,9 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var nm = newer._miss || {}, om = older._miss || {};
     if(nm.a && !om.a) out.a = old.a;
     if(nm.abs && !om.abs) out.mode.abs = old.mode.abs;
+    // то же для пресса на турнике (3.10): программа и выбранный вариант раздела
+    if(nm.k && !om.k) out.k = old.k;
+    if(nm.vabs && !om.vabs) out.variant.abs = old.variant.abs;
     // вес тела: по каждому дню берём более позднюю правку (удаление — тоже правка)
     Object.keys(old.bw || {}).forEach(function(d){ if(!out.bw[d] || old.bw[d].at > out.bw[d].at) out.bw[d] = old.bw[d]; });
     // отметки: объединяем, ничего не теряем
@@ -6137,7 +6283,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     });
     if(Object.keys(clk).length) out.clk = clk;
     // максимумы и тесты программ
-    ["u", "p", "s", "b", "g", "h", "j", "r", "a"].forEach(function(k){
+    ["u", "p", "s", "b", "g", "h", "j", "r", "a", "k"].forEach(function(k){
       if(!out[k] || !old[k]) return;
       Object.keys(old[k].tests || {}).forEach(function(i){ if(out[k].tests[i] == null) out[k].tests[i] = old[k].tests[i]; });
       if(out[k].max == null && old[k].max != null) out[k].max = old[k].max;
@@ -7837,7 +7983,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       {v: PULL.total(), u: ["подтягивание","подтягивания","подтягиваний"], tail: ""},
       {v: PUSH.total() + BOARD.total(), u: ["отжимание","отжимания","отжиманий"], tail: ""},
       {v: SQUAT.total(), u: ["приседание","приседания","приседаний"], tail: ""},
-      {v: ABS.total(), u: ["повторение","повторения","повторений"], tail: " на пресс"},
+      {v: ABS.total() + BARABS.total(), u: ["повторение","повторения","повторений"], tail: " на пресс"},
       {v: DUMB.total(), u: ["повторение","повторения","повторений"], tail: " с гантелями"},
       {v: cardioMinutes(), u: ["минута","минуты","минут"], tail: " кардио"},
       {v: tMinutes(), u: ["минута","минуты","минут"], tail: " растяжки"}
@@ -7861,7 +8007,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   }
   function myStats(){
     return {
-      pull: PULL.total(), push: PUSH.total() + BOARD.total(), squat: SQUAT.total(), abs: ABS.total(),
+      pull: PULL.total(), push: PUSH.total() + BOARD.total(), squat: SQUAT.total(), abs: ABS.total() + BARABS.total(),
       dumb: DUMB.total(), cardio: cardioMinutes(), stretch: tMinutes(), ts: Date.now(), at: lastMarkTs() || null, last: state.lastEvent || null, reacts: state.reacts || {},
       wk: {id: weekId(), reps: weekReps()}, feed: (state.feed || []).slice(-15),
       lv: (function(){ var xx = xpCalc().xp; return {n: levelOf(xx), xp: xx}; })(),
@@ -8302,8 +8448,8 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     return {best: best, bestKey: bestKey, day: day, dayKey: dayKey, hold: hold, holdKey: holdKey, cardio: Math.round(cardio / 60)};
   }
   function keyName(k){
-    var m = /^([psubghjra])[dq]\d+$/.exec(k);
-    if(m) return ({p: "отжимания", s: "приседания", u: "турник", b: "доска", g: "гантели", h: "кардио", j: "скакалка", r: "бег", a: "пресс"})[m[1]];
+    var m = /^([psubghjrak])[dq]\d+$/.exec(k);
+    if(m) return ({p: "отжимания", s: "приседания", u: "турник", b: "доска", g: "гантели", h: "кардио", j: "скакалка", r: "бег", a: "пресс", k: "пресс на турнике"})[m[1]];
     if(/^t[dq]\d+$/.test(k)) return "растяжка";
     if(/^x/.test(k)) return "своя программа";
     var mm = /^m([a-z]+)_/.exec(k);
@@ -8343,6 +8489,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     {id: "dumb500", e: "🏋️", n: "Железо", d: "500 повторений с гантелями", g: 500, k: "dumb"},
     {id: "abs500", e: "🍫", n: "Кубики", d: "500 повторений на пресс", g: 500, k: "abs"},
     {id: "abs3k", e: "🛡️", n: "Стальной пресс", d: "3000 повторений на пресс", g: 3000, k: "abs"},
+    {id: "barabs", e: "📐", n: "Уголок", d: "500 подъёмов коленей и ног в висе", g: 500, k: "barabs"},
     {id: "set30",    e: "🔥", n: "Тридцатка",           d: "30 повторений в одном подходе",            g: 30,   k: "bestSet"},
     {id: "set50", e: "🚀", n: "Полсотни за раз", d: "50 повторений в одном подходе", g: 50, k: "bestSet"},
     {id: "hold60",   e: "⏱️", n: "Железная выдержка",   d: "Удержание или планка на 60 секунд",        g: 60,   k: "bestHold"},
@@ -8382,7 +8529,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   function dayNum(ts){ var d = new Date(ts); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
   function medalCtx(){
     var c = {sets: 0, reps: 0, bestSet: 0, bestHold: 0, early: 0, night: 0, circuits: 0, tests: 0, streak: 0,
-      pull: PULL.total(), push: PUSH.total() + BOARD.total(), board: BOARD.total(), squat: SQUAT.total(), abs: ABS.total(), cardio: cardioMinutes(),
+      pull: PULL.total(), push: PUSH.total() + BOARD.total(), board: BOARD.total(), squat: SQUAT.total(), abs: ABS.total() + BARABS.total(), barabs: 0, cardio: cardioMinutes(),
       fins: Object.keys(state.fin || {}).length,
       cam: state.flags && state.flags.cam ? 1 : 0, share: state.flags && state.flags.share ? 1 : 0, pr: state.flags && state.flags.pr ? 1 : 0,
       friends: FR && FR.list ? FR.list.length : 0,
@@ -8403,12 +8550,15 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
           if(it.kind === "hang" && v > c.bestHang) c.bestHang = v;
           if(it.kind === "plank" && v > c.bestPlank) c.bestPlank = v;
         }
-        else { c.reps += v; if(v > c.bestSet) c.bestSet = v; if(tb === "pull" && v > c.bestPull) c.bestPull = v; }
+        else {
+          c.reps += v; if(v > c.bestSet) c.bestSet = v; if(tb === "pull" && v > c.bestPull) c.bestPull = v;
+          if(AB_EX[it.ex] && AB_EX[it.ex].bar && /^k[dq]\d+$/.test(k)) c.barabs += v;
+        }
       });
       if(any && MAIN[tb]) tabsSeen[tb] = 1;
       if(full && w.groups.some(function(g){ return g.circ && g.rows.length >= 3; })) c.circuits++;
     });
-    ["u", "p", "s", "b", "g", "h", "j", "r", "a"].forEach(function(p){ if(state[p] && state[p].tests && Object.keys(state[p].tests).length) c.tests = 1; });
+    ["u", "p", "s", "b", "g", "h", "j", "r", "a", "k"].forEach(function(p){ if(state[p] && state[p].tests && Object.keys(state[p].tests).length) c.tests = 1; });
     if(state.t && state.t.tests && Object.keys(state.t.tests).length) c.tests = 1;
     var days = {};
     function seen(ts){
@@ -8427,7 +8577,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     c.sections = Object.keys(tabsSeen).length;
     // тесты: подтягивания подряд, выносливость в минутах, прибавка от первого теста или стартового уровня
     c.cardioSeg = Math.floor(segMax / 60);
-    ["u", "p", "s", "b", "g", "h", "j", "r", "a"].forEach(function(p){
+    ["u", "p", "s", "b", "g", "h", "j", "r", "a", "k"].forEach(function(p){
       var sp = state[p]; if(!sp || !sp.tests) return;
       var ks = Object.keys(sp.tests).filter(function(i){ return typeof sp.tests[i] === "number"; }).sort(function(a, b){ return a - b; });
       if(!ks.length) return;
@@ -8558,8 +8708,8 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     if(xd){ var xp0 = custProgById(xd[1]); return (xp0 ? xp0.name : "Своя программа") + ", " + fromYmd(xd[2]).toLocaleDateString("ru-RU", {day: "numeric", month: "long"}); }
     var xk = /^x([a-z0-9]+)-(\d+)$/.exec(key);
     if(xk){ var xp = custProgById(xk[1]); return (xp ? xp.name : "Своя программа") + ", занятие " + xk[2]; }
-    var cm = /^([psubghjra])[dq](\d+)$/.exec(key);
-    if(cm) return ({p: "Отжимания", s: "Приседания", u: "Турник", b: "Отжимания на доске", g: "Гантели", h: "Кардио дома", j: "Кардио со скакалкой", r: "Бег", a: "Пресс"})[cm[1]] + ", тренировка " + ((+cm[2] - 1) % CCOUNT + 1);
+    var cm = /^([psubghjrak])[dq](\d+)$/.exec(key);
+    if(cm) return ({p: "Отжимания", s: "Приседания", u: "Турник", b: "Отжимания на доске", g: "Гантели", h: "Кардио дома", j: "Кардио со скакалкой", r: "Бег", a: "Пресс", k: "Пресс на турнике"})[cm[1]] + ", тренировка " + ((+cm[2] - 1) % CCOUNT + 1);
     var tm = /^t[dq](\d+)$/.exec(key);
     if(tm) return "Растяжка, занятие " + ((+tm[1] - 1) % TCOUNT + 1);
     return "Тренировка";
@@ -8732,7 +8882,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var sec = isSec(it.kind);
     if(!sec && it.kind !== "rep") return null;
     if(/^t[dq]\d+$/.test(key) || (isCardioKey(key) && (sec || /^[hjr]/.test(key)))) return null;
-    if(/^a[dq]\d+$/.test(key)){
+    if(/^[ak][dq]\d+$/.test(key)){
       var ax = it.ex || (g && g.ex);
       if(ax && AB_EX[ax]) return {id: "a:" + ax + (sec ? ":s" : ":r"), name: AB_EX[ax].n, sec: sec};
     }
@@ -8905,13 +9055,13 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
 
   // ---------- итоги недели ----------
   function addDays(ts, n){ var d = new Date(ts); d.setDate(d.getDate() + n); return d.getTime(); }
-  var CAT_NAMES = {p: "Отжимания", s: "Приседания", u: "Турник", b: "Отжимания на доске", g: "Гантели", h: "Кардио", j: "Кардио", r: "Кардио", a: "Пресс"};
+  var CAT_NAMES = {p: "Отжимания", s: "Приседания", u: "Турник", b: "Отжимания на доске", g: "Гантели", h: "Кардио", j: "Кардио", r: "Кардио", a: "Пресс", k: "Пресс"};
   function catOfKey(k){
     var xk = /^x([a-z0-9]+)-/.exec(k);
     if(xk){ var xp = custProgById(xk[1]); return xp ? xp.name : "Своя программа"; }
     var mk = /^m([a-z]+)_([a-z0-9]+)-/.exec(k);
     if(mk){ var mp = custProgById(mk[2]); return mp ? mp.name : (MTABS[mk[1]] || "Своя программа"); }
-    var cm = /^([psubghjra])[dq]\d+$/.exec(k);
+    var cm = /^([psubghjrak])[dq]\d+$/.exec(k);
     if(cm) return CAT_NAMES[cm[1]];
     if(/^t[dq]\d+$/.test(k)) return "Растяжка";
     return "Тренировка";
@@ -9135,6 +9285,10 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   // ---------- что нового ----------
   var WN_KEY = "pullups-seen-ver", WN = null;
   var NEWS = [
+    {v: 310, items: [
+      {e: "🧗", t: "Пресс на турнике", d: "У раздела «Пресс» появился второй вариант — «На турнике». 30 тренировок: подъёмы коленей и прямых ног в висе, медленные и косые подъёмы, удержание «колени у груди», а между ними немного упражнений на полу, чтобы отдыхал хват. Нагрузка считается от максимума подъёмов коленей в висе. Вариант переключается в настройках раздела, программа на полу и её отметки остаются.", go: "barabs-open", btn: "Открыть"},
+      {e: "📐", t: "Медаль «Уголок»", d: "За 500 подъёмов коленей и ног в висе. Каждый такой подъём даёт 2 очка опыта: он тяжелее скручивания."}
+    ]},
     {v: 309, items: [
       {e: "🎓", t: "Программу можно пройти ещё раз", d: "Когда закрыты все 30 тренировок, в разделе появляется «Начать круг 2»: впиши результат теста — следующие 30 тренировок начнутся сначала и посчитаются от него. Пройденный круг остаётся: отметки, рекорды, опыт, медали и графики никуда не деваются. Работает во всех разделах, включая растяжку."},
       {e: "🔁", t: "Медаль «Второй круг»", d: "За то, что прошёл одну программу два раза."}
@@ -9264,6 +9418,14 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       if(sdt){ sdt.open = true; setTimeout(function(){ var sr = document.getElementById("snowRow"); if(sr && sr.scrollIntoView) try { sr.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "center"}); } catch(e){} }, 60); }
     }
     else if(go === "fig-demo") figvOpen("run", "Лёгкий бег", "Нажми на любую фигурку в тренировке — она откроется вот так. Кнопка «Замедлить» показывает движение вдвое медленнее.");
+    else if(go === "barabs-open"){
+      if(tabsOff.abs){ delete tabsOff.abs; tabsOffSave(); }
+      if(!state.variant) state.variant = {};
+      if(state.variant.abs !== "bar"){ state.variant.abs = "bar"; ABS.view = null; BARABS.view = null; save(); }
+      TAB = "abs"; HD["abs:phead"] = "set";
+      try { localStorage.setItem(TKEY, TAB); } catch(e){}
+      navPush(); render();
+    }
     else if(go === "abs-open"){ if(tabsOff.abs){ delete tabsOff.abs; tabsOffSave(); } TAB = "abs"; try { localStorage.setItem(TKEY, TAB); } catch(e){} navPush(); render(); }
     else if(go === "bw-open") bwFocus();
     else if(go === "cardio-open"){ if(tabsOff.cardio){ delete tabsOff.cardio; tabsOffSave(); } TAB = "cardio"; try { localStorage.setItem(TKEY, TAB); } catch(e){} navPush(); render(); }
@@ -9711,13 +9873,14 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   // ---------- уровни и опыт ----------
   // опыт считается из того, что уже отмечено: ничего лишнего не храним, кроме последнего отпразднованного уровня
   var XP_RULES = [
-    ["подтягивание", 3], ["отжимание, приседание, повтор с гантелями или на пресс", 1], ["3 секунды удержания или растяжки", 1], ["10 секунд кардио", 1],
+    ["подтягивание", 3], ["подъём коленей или ног в висе", 2], ["отжимание, приседание, повтор с гантелями или на пресс", 1], ["3 секунды удержания или растяжки", 1], ["10 секунд кардио", 1],
     ["завершённая тренировка", 25], ["день с тренировкой", 10], ["медаль", 50]
   ];
   var RANKS = [[1, "Новичок", "🌱"], [3, "Любитель", "🏃"], [5, "Атлет", "💪"], [8, "Боец", "🥊"], [12, "Ветеран", "🎖️"],
     [16, "Мастер", "🥋"], [20, "Чемпион", "🏆"], [25, "Титан", "🗿"], [30, "Легенда", "🌊"], [40, "Миф", "⚡"]];
   function xpMult(key, it, g){
     if(/^u[dq]\d+$/.test(key)) return 3;
+    if(/^k[dq]\d+$/.test(key)){ var bx = AB_EX[(it && it.ex) || (g && g.ex)]; if(bx && bx.bar) return 2; }
     if(/подтяг/.test(String((it && it.lab) || (g && g.title) || "").toLowerCase())) return 3;
     return 1;
   }
@@ -12206,13 +12369,14 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     if(pv) pv.innerHTML = variantToggle();
     var cvb = document.getElementById("cvariant");
     if(cvb) cvb.innerHTML = cardioVariantToggle();
+    renderAbsVariant();
     var gw = document.getElementById("gweight");
     if(gw && document.activeElement !== gw) gw.value = (state.g && state.g.weight) ? String(state.g.weight) : "";
     ledeToggle();
     if(TAB === "pull") PULL.render();
     else if(TAB === "push") pushChain().render();
     else if(TAB === "squat") SQUAT.render();
-    else if(TAB === "abs") ABS.render();
+    else if(TAB === "abs") absChain().render();
     else if(TAB === "dumb") DUMB.render();
     else if(TAB === "cardio") cardioChain().render();
     else if(TAB === "stretch") renderStretch();
@@ -12455,6 +12619,17 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       CHOME.view = null; CROPE.view = null; CRUN.view = null; sel = null;
       save(); render();
       flash(cvv === "rope" ? "Кардио со скакалкой" : cvv === "run" ? "Бег: на улице или на дорожке" : "Кардио дома без инвентаря");
+      return;
+    }
+    if(act === "avariant"){
+      var avv = b.getAttribute("data-v") === "bar" ? "bar" : "floor";
+      if(!state.variant) state.variant = {};
+      if(absVariant() === avv) return;
+      undoPush("Вариант вернулся");
+      state.variant.abs = avv;
+      ABS.view = null; BARABS.view = null; sel = null;
+      save(); render();
+      flash(avv === "bar" ? "Пресс на турнике: подъёмы коленей и ног в висе" : "Пресс на полу: скручивания, подъёмы ног и планка");
       return;
     }
     if(act === "variant"){
@@ -12718,7 +12893,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       if(CHAINS.u && mtab === "pull") CHAINS.u.view = null;
       if(mtab === "push"){ PUSH.view = null; BOARD.view = null; }
       if(CHAINS.s && mtab === "squat") CHAINS.s.view = null;
-      if(mtab === "abs") ABS.view = null;
+      if(mtab === "abs"){ ABS.view = null; BARABS.view = null; }
       if(mtab === "stretch") tView = null;
       save(); render();
       flash(mval === "short" ? "Режим «Подряд»: подходы с коротким отдыхом" : "Режим «На весь день»: подходы с длинным отдыхом");
