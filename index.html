@@ -1812,6 +1812,20 @@ button.fig:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .edrest-in{display:flex;align-items:center;gap:6px}
 #custEditor .edrest-in input{width:64px;text-align:center}
 .edrest-in span{font-size:13px;color:var(--muted)}
+/* 3.11: фигурка каждого упражнения в круге */
+.exstrip{margin-top:12px}
+.has-anim > .exstrip{grid-column:1 / -1}
+.exs-cap{margin:0 0 8px;font-size:var(--fs-xs);color:var(--muted)}
+.exs-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:12px 10px;max-width:440px}
+.exs-it{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.exs-it .fig{width:100%}
+.exs-it .fig .rig{width:100%}
+.exs-it > span{font-size:12px;line-height:1.2;font-weight:600;color:var(--ink);text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fc-fig .fig .rig{width:120px}
+@media (max-height:740px){.fc-fig .fig .rig{width:92px}}
+.fig-dlg{z-index:68}
+/* 3.12: высота турника */
+.bh-hint{margin:6px 0 0;font-size:var(--fs-xs);line-height:1.4;color:var(--muted);max-width:420px}
 </style>
 </head>
 <body>
@@ -2391,6 +2405,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
           <button type="button" data-act="cmax+" data-c="a" aria-label="Увеличить">+</button>
         </div>
         <div class="modebox" id="avariant"></div>
+        <div class="modebox" id="abarh" hidden></div>
         <div class="modebox" id="amode"></div>
       </div>
 
@@ -2429,6 +2444,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         <li>Начало раскачивать — замри внизу на секунду, потом продолжай.</li>
         <li>Не доходи до отказа: заканчивай подход, когда в запасе ещё 2–3 повторения.</li>
         <li>Если хват устаёт раньше пресса, делай подходы короче или возьми лямки. В день подтягиваний качай пресс после них, а не перед ними.</li>
+        <li>Турник низкий и в висе ноги достают до пола — выбери в настройках «Турник: Низкий». Внизу колени останутся согнутыми, а подъёмы прямых ног заменит выпрямление ног наверху.</li>
         <li>Упражнения на полу — «супермен», велосипед, «мёртвый жук» и планка — дают отдохнуть хвату и укрепляют спину.</li>
         <li>Дыши ровно: выдох, когда поднимаешь ноги.</li>
         <li>При болях в плечах или пояснице, во время беременности и после операций на животе и спине сначала посоветуйся с врачом.</li>
@@ -2738,7 +2754,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   var DONATE = "https://www.donationalerts.com/r/denstar02";
   var CONSENT_V = "2026-10-17";   // поменяй дату, если существенно изменишь согласие, — все подтвердят заново
   // версия: APP_MAJOR — крупные изменения, APP_BUILD_N — номер сборки, каждая новая прибавляет сотую
-  var APP_MAJOR = 3, APP_BUILD_N = 10;
+  var APP_MAJOR = 3, APP_BUILD_N = 12;
   var APP_VERSION = (APP_MAJOR + APP_BUILD_N / 100).toFixed(2);
   var APP_BUILD = APP_MAJOR * 100 + APP_BUILD_N;   // 1.35 → 135, 2.01 → 201
   var KEY = "pullups-v1", TKEY = "pullups-tab", THKEY = "pullups-theme";
@@ -2906,6 +2922,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         tests: (src.tests && typeof src.tests === "object" && !Array.isArray(src.tests)) ? src.tests : {}
       };
     });
+    f.k.low = !!(s.k && typeof s.k === "object" && s.k.low === true);
     f.timer = (s.timer && typeof s.timer === "object" && typeof s.timer.key === "string" && typeof s.timer.due === "number") ? s.timer : null;
     f.bw = {};
     if(s.bw && typeof s.bw === "object" && !Array.isArray(s.bw)) Object.keys(s.bw).forEach(function(d){
@@ -2923,6 +2940,8 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     // в копии от версии до 3.10 нет пресса на турнике: ни программы, ни выбранного варианта
     if(!(s.k && typeof s.k === "object")) miss.k = 1;
     if(!(s.variant && (s.variant.abs === "floor" || s.variant.abs === "bar"))) miss.vabs = 1;
+    // высота турника (3.12): версии до неё её не знают и при сохранении теряют
+    if(s.k && typeof s.k === "object" && typeof s.k.low !== "boolean") miss.klow = 1;
     try { Object.defineProperty(f, "_miss", {value: miss, enumerable: false, configurable: true, writable: true}); } catch(e){}
     return f;
   }
@@ -2985,6 +3004,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     ["front", "side"].forEach(function(f){ a.push("t." + f); });
     ["pull", "push", "squat", "abs", "dumb", "stretch", "cardio"].forEach(function(f){ a.push("mode." + f); });
     ["push", "cardio", "abs"].forEach(function(f){ a.push("variant." + f); });
+    a.push("k.low");
     return a;
   })(), CLKB = null;
   function clkGet(st, p){ var i = p.indexOf("."), o = st && st[p.slice(0, i)]; return o && typeof o === "object" ? o[p.slice(i + 1)] : undefined; }
@@ -3215,6 +3235,8 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     if(pr.panel) add("rect", 'x="16" y="10" width="128" height="98" rx="4" fill="var(--fig-block)"');
     if(pr.top) add("rect", 'x="26" y="6" width="108" height="108" rx="8" fill="var(--fig-block)"');
     if(pr.bar == null && !pr.top && !pr.rod) add("line", 'x1="-20" y1="111" x2="180" y2="111" stroke="var(--steel)" stroke-width="3"');
+    // пол под низким турником: ниже обычного, чтобы между стопами и полом был виден зазор
+    if(pr.fl) add("line", 'x1="-20" y1="' + pr.fl + '" x2="180" y2="' + pr.fl + '" stroke="var(--steel)" stroke-width="3"');
     if(pr.wall != null) add("line", 'x1="' + pr.wall + '" y1="8" x2="' + pr.wall + '" y2="111" stroke="var(--steel)" stroke-width="4" stroke-linecap="round"');
     if(pr.bar != null) add("line", 'x1="14" y1="' + pr.bar + '" x2="146" y2="' + pr.bar + '" stroke="var(--steel)" stroke-width="5" stroke-linecap="round"');
     // перекладина сбоку: короткий отрезок над кистями
@@ -3267,6 +3289,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     }
     if(pr.bar != null){ pt(14, pr.bar - 4); pt(146, pr.bar + 4); }
     else if(pr.rod){ pt(pr.rod[0] - 3, pr.rod[2] - 4); pt(pr.rod[1] + 3, pr.rod[2] + 4); }
+    if(pr.fl) pt(x0, pr.fl + 2);
     else if(!pr.top) pt(x0, 113);
     if(pr.wall != null) pt(pr.wall, y0);
     (pr.blocks || []).forEach(function(b){ pt(b[0], b[1]); pt(b[0] + b[2], b[1] + b[3]); });
@@ -3329,6 +3352,30 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     if(REDUCED || typeof requestAnimationFrame !== "function") return;
     if(FIG_TO){ clearTimeout(FIG_TO); FIG_TO = 0; }
     if(!FIG_RAF) FIG_RAF = requestAnimationFrame(figTick);
+  }
+  // ---------- упражнения блока: полоска фигурок в карточке и подсказка в режиме тренировки ----------
+  // круг и смешанные отрезки состоят из разных упражнений — у каждого своя фигурка и своя подсказка
+  function exList(dict, ids, short){
+    var seen = {}, out = [];
+    (ids || []).forEach(function(id){
+      var e = dict[id];
+      if(!e || seen[id]) return;
+      seen[id] = 1;
+      out.push({id: id, n: e.n, s: (short && short[id]) || (e.n.length <= 14 ? e.n : e.s || e.n), h: e.h, a: e.a});
+    });
+    return out;
+  }
+  function exOf(it, g){
+    if(!it || !it.ex || !g || !g.exs) return null;
+    for(var i = 0; i < g.exs.length; i++) if(g.exs[i].id === it.ex) return g.exs[i];
+    return null;
+  }
+  function exStripHtml(exs){
+    var h = '<div class="exstrip"><p class="exs-cap">Как делать каждое упражнение — нажми на фигурку</p><div class="exs-row" role="list">';
+    exs.forEach(function(e){
+      h += '<div class="exs-it" role="listitem">' + figure(e.a, e.n, e.h) + '<span>' + esc(e.s) + '</span></div>';
+    });
+    return h + '</div></div>';
   }
   var IC_ZOOM = '<span class="fig-zoom" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   function figure(kind, title, hint){
@@ -3614,6 +3661,23 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     hlsit: {v: "s", d: 4, pr: HB, still: 0,
       label: "«Уголок» в висе: прямые ноги на уровне таза, руки прямые", k: [HS_LG, fK(HS_LG, {p: [78, 80.6]})]}
   });
+  // ---- низкий турник: внизу колени согнуты, стопы сзади, до пола не достают ----
+  var HBL = {rod: [56, 100, 20], fl: 119};
+  var HS_L = fK(HS, {l: [10, 100, -90], r: [6, 96, -90]});
+  // наверху голени тоже уходят назад — по пути стопы не опускаются к полу
+  var HS_KNL = fK(HS_KN, {l: [106, 130, -80], r: [104, 128, -80]});
+  var HS_TKL = fK(HS_TK, {l: [128, 142, -80], r: [126, 140, -80]});
+  var HFO_D = fK(HFO, {l: [4, 10, .86], r: [4, 10, .86]});
+  (function(o){ for(var k in o) FIGS[k] = o[k]; })({
+    hkneel: {v: "s", d: 3, at: [0, .38, .5, .88], pr: HBL, still: .44,
+      label: "Подъём коленей на низком турнике: внизу колени согнуты, стопы сзади, пола не касаются", k: [HS_L, HS_KNL, HS_KNL, HS_L]},
+    hkneelslow: {v: "s", d: 6, at: [0, .34, .5, .96], pr: HBL, still: .42,
+      label: "Медленный подъём коленей на низком турнике: две секунды вверх, задержка, три секунды вниз", k: [HS_L, HS_KNL, HS_KNL, HS_L]},
+    hlegx: {v: "s", d: 4.6, at: [0, .22, .4, .55, .76], pr: HBL, still: .47,
+      label: "Колени к груди, ноги вперёд до горизонтали, снова колени к груди и вниз — ноги внизу согнуты", k: [HS_L, HS_TKL, HS_LG, HS_LG, HS_TKL]},
+    hobll: {v: "f", d: 4.4, at: [0, .2, .3, .5, .7, .8], pr: {bar: 20, grip: [54, 106], fl: 119}, still: .25,
+      label: "Косой подъём коленей на низком турнике: внизу колени согнуты, колени уходят вверх и в сторону", k: [HFO_D, HFO_R, HFO_R, HFO_D, HFO_L, HFO_L]}
+  });
   // ---------- фигурка крупно ----------
   var FIGV = null;
   function figvOpen(k, title, hint){
@@ -3786,14 +3850,17 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     day.groups.forEach(function(g, gN){
       var gIdx = (gi0 || 0) + gN;
       var selItem = null, hs = splitHint(g.hint), hk = key + ":" + gIdx, hOpen = !!HOW[hk];
-      var gfig = g.anim ? figure(g.anim, g.title, g.hint) : "";
+      // в круге и смешанных отрезках — фигурка каждого упражнения, а не одна на весь блок
+      var exs = g.exs && g.exs.length > 1 ? g.exs : null;
+      var gfig = g.anim && !exs ? figure(g.anim, g.title, g.hint) : "";
       h += '<div class="group' + (gfig ? ' has-anim' : '') + '">' + gfig +
         '<div class="gtext"><h3>' + esc(g.title) + '</h3>' +
         (hs.lead ? '<p class="hint">' + esc(hs.lead) + '</p>' : '') +
         (hs.more && hOpen ? '<p class="hint howmore">' + esc(hs.more) + '</p>' : '') +
         (hs.more ? '<button type="button" class="howbtn" data-act="how" data-k="' + hk + '" aria-expanded="' + hOpen + '">' + (hOpen ? "Свернуть" : "Как делать") + '</button>' : '') +
         '</div>' +
-        (g.board ? boardMapHtml(g.board, "Схема доски: " + g.title) : '');
+        (g.board ? boardMapHtml(g.board, "Схема доски: " + g.title) : '') +
+        (exs ? exStripHtml(exs) : '');
       if(g.circ && g.rows.length >= CIRC_MIN){
         h += circHtml(g, key, gIdx, log);
         g.rows.forEach(function(r){ r.forEach(function(it){ if(isSel(key, it.idx)) selItem = it; }); });
@@ -4453,7 +4520,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       if(sum){
         var parts = [cfg.secs ? "выносливость " + C.max() + " мин" : "максимум " + C.max()];
         if(cfg.tab === "push") parts.push(state.variant && state.variant.push === "board" ? "доска" : "классика");
-        if(cfg.tab === "abs") parts.push(absVariant() === "bar" ? "на турнике" : "на полу");
+        if(cfg.tab === "abs") parts.push(absVariant() === "bar" ? (barLow() ? "низкий турник" : "на турнике") : "на полу");
         if(cfg.pre === "g" && state.g.weight) parts.push(state.g.weight + " кг");
         if(cfg.vname) parts.push(cfg.vname.toLowerCase());
         if(!cfg.secs) parts.push(MODES[C.mode()].label.toLowerCase());
@@ -4845,12 +4912,12 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       for(var q = 0; q < rounds; q++) rows.push(order.map(function(ex, j){
         var last = j === order.length - 1, lastRound = q === rounds - 1;
         var it = list(1, r, "rep", null, last ? (lastRound ? null : MP.ladOut) : MP.ladIn)[0];
-        it.lab = dlab[ex];
+        it.lab = dlab[ex]; it.ex = ex;
         return it;
       }));
       groups.push({circ: true, title: rounds + " " + plural(rounds, ["круг","круга","кругов"]) + " по " + r + " " + plural(r, ["повторению","повторения","повторений"]),
         hint: "Круг — четыре упражнения подряд: жим, тяга, выпады, бицепс. Между ними отдых 45–60 секунд. " + MP.ladHint,
-        rows: rows, ladder: true, anim: "dbpress"});
+        rows: rows, ladder: true, anim: "dbpress", exs: exList(DUMB_EX, order, dlab)});
       next = "Следующую тренировку делай завтра или через день.";
     } else {
       var sec = Math.min(45, 25 + 5 * b), rl = Math.max(1, Math.floor(0.3 * ctx.max)), ls = MP.lightSets;
@@ -4894,7 +4961,9 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     hleg: {n: "Подъёмы ног в висе", s: "Ноги", h: "Вис на прямых руках. Прямые ноги поднимай до горизонтали и медленно опускай, не раскачиваясь. Если прямыми не выходит, чуть согни колени, но высоту не теряй.", a: "hleg", bar: 1},
     hobl: {n: "Косые подъёмы коленей", s: "Косые", h: "Вис на прямых руках. Поднимай колени вверх и в сторону — то к правому локтю, то к левому — и опускай медленно, корпус не раскачивай. Считается каждая сторона.", a: "hobl", bar: 1},
     htuck: {n: "Колени у груди", s: "Колени у груди", h: "Повисни и подтяни колени к груди, спина чуть скруглена, плечи не поднимаются к ушам. Держи без раскачки и дыши ровно.", a: "htuck", bar: 1},
-    hlsit: {n: "«Уголок» в висе", s: "Уголок", h: "Повисни и подними прямые ноги до горизонтали. Держи, плечи не поднимаются к ушам. Если ноги опускаются, согни колени — получится удержание «колени у груди».", a: "hlsit", bar: 1}
+    hlsit: {n: "«Уголок» в висе", s: "Уголок", h: "Повисни, подтяни колени к груди и выпрями ноги вперёд до горизонтали. Держи, плечи не поднимаются к ушам. Если ноги опускаются, согни колени — получится удержание «колени у груди».", a: "hlsit", bar: 1},
+    // для низкого турника вместо подъёмов прямых ног
+    hlegx: {n: "Подъём коленей с выпрямлением ног", s: "Выпрямление", h: "Вис на прямых руках, внизу колени согнуты. Подтяни колени к груди, выпрями ноги вперёд до горизонтали, задержись на мгновение, снова согни и опусти колени — пола не касаясь. Медленно, без раскачки.", a: "hlegx", bar: 1}
   };
   function absDay(ctx){
     var t = ctx.type, MP = ctx.MP, list = ctx.list, re = ctx.re, b = ctx.block, base = ctx.base, M = ctx.max, groups = [], next = "";
@@ -4928,9 +4997,12 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         return it;
       }));
       groups.push({circ: true, title: rounds + " " + plural(rounds, ["круг","круга","кругов"]) + ": скручивания, велосипед, ноги, «жук»",
-        hint: "Круг — четыре упражнения подряд: " + rr.crunch + " скручиваний, " + rr.bicycle + " касаний в велосипеде, " + rr.legraise + " подъёмов ног и " + rr.deadbug + " раз «мёртвого жука». " +
+        hint: "Круг — четыре упражнения подряд: " + rr.crunch + " " + plural(rr.crunch, ["скручивание","скручивания","скручиваний"]) + ", " +
+          rr.bicycle + " " + plural(rr.bicycle, ["касание","касания","касаний"]) + " в велосипеде, " +
+          rr.legraise + " " + plural(rr.legraise, ["подъём","подъёма","подъёмов"]) + " ног и " +
+          rr.deadbug + " " + plural(rr.deadbug, ["раз","раза","раз"]) + " «мёртвого жука». " +
           (day ? MP.ladHint : "Между упражнениями 20 секунд, между кругами полторы минуты.") + " Поясница всё время прижата к полу.",
-        rows: rows, ladder: true, anim: "bicycle"});
+        rows: rows, ladder: true, anim: "bicycle", exs: exList(AB_EX, order)});
       next = "Следующую тренировку делай завтра или через день.";
     } else {
       g("plank", 3, Math.min(60, 20 + 5 * b), "plank");
@@ -4965,7 +5037,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var day = MP === MODES.day, rest = day ? MP.restSet : 90, gap = day ? MP.restSet : 120;
     var restHint = day ? MP.setHint : "Отдых полторы минуты между подходами, две — между упражнениями.";
     function g(ex, sets, reps, kind, extra, name){
-      var e = AB_EX[ex], sec = isSec(kind), row = list(sets, reps, kind, sec ? (day ? MP.holdRest : 90) : rest, gap);
+      var e = bx(ex), sec = isSec(kind), row = list(sets, reps, kind, sec ? (day ? MP.holdRest : 90) : rest, gap);
       row.forEach(function(it){ it.ex = ex; });
       groups.push({ex: ex, title: (name || e.n) + ": " + sets + " " + plural(sets, SETS) + " по " + reps + (sec ? " " + plural(reps, ["секунде","секунды","секунд"]) : ""),
         hint: e.h + (extra ? " " + extra : "") + " " + (sec ? (day ? MP.holdHint : "Отдых полторы минуты между подходами.") : restHint),
@@ -4973,7 +5045,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     }
     if(t === "vol"){
       g("hknee", Math.min(5, 3 + Math.floor(b / 2)), re(base + 0.15), "rep");
-      g("hleg", Math.min(3, 2 + Math.floor(b / 3)), re((base + 0.15) * 0.5), "rep");
+      g(barLow() ? "hlegx" : "hleg", Math.min(3, 2 + Math.floor(b / 3)), re((base + 0.15) * 0.5), "rep");
       next = "Следующую тренировку делай завтра или через день.";
     } else if(t === "slow"){
       g("hknee", Math.min(4, 2 + Math.floor(b / 3)), re(base), "slow", "Здесь медленно: 2 секунды вверх, задержка наверху и 3 секунды вниз.", "Медленные подъёмы коленей");
@@ -4993,10 +5065,12 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         return it;
       }));
       groups.push({circ: true, title: rounds + " " + plural(rounds, ["круг","круга","кругов"]) + ": колени, велосипед, косые, «жук»",
-        hint: "Круг — турник и пол по очереди: " + rr.hknee + " подъёмов коленей в висе, " + rr.bicycle + " касаний в велосипеде, " + rr.hobl + " косых подъёмов и " + rr.deadbug + " раз «мёртвого жука». " +
-          "Косые подъёмы: колени тянутся вверх и в сторону, то к правому локтю, то к левому, каждая сторона считается. " +
+        hint: "Круг — турник и пол по очереди: " + rr.hknee + " " + plural(rr.hknee, ["подъём","подъёма","подъёмов"]) + " коленей в висе, " +
+          rr.bicycle + " " + plural(rr.bicycle, ["касание","касания","касаний"]) + " в велосипеде, " +
+          rr.hobl + " " + plural(rr.hobl, ["косой подъём","косых подъёма","косых подъёмов"]) + " и " +
+          rr.deadbug + " " + plural(rr.deadbug, ["раз","раза","раз"]) + " «мёртвого жука». " +
           (day ? MP.ladHint : "Между упражнениями 30 секунд — как раз перейти от турника к коврику, между кругами две минуты.") + " На полу поясница прижата.",
-        rows: rows, ladder: true, anim: "hobl"});
+        rows: rows, ladder: true, anim: bx("hobl").a, exs: exList(bxDict(order), order)});
       next = "Следующую тренировку делай завтра или через день.";
     } else {
       g("plank", 3, Math.min(60, 20 + 5 * b), "plank");
@@ -5022,6 +5096,26 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     buildDay: barDay,
     testHint: "Разомнись: повиси 20 секунд, потом 5 спокойных подъёмов коленей и минута отдыха. Потом один подход подъёмов коленей в висе до момента, когда начинает раскачивать или колени уже не доходят до пояса. Сколько чистых повторений вышло — это и есть рабочий максимум."
   });
+  // низкий турник: внизу колени согнуты, стопы сзади — до пола не достают; подъёмы прямых ног заменяет выпрямление ног наверху
+  var BAR_LOW = {
+    hknee: {h: "Турник низкий, поэтому внизу колени остаются согнутыми, стопы чуть сзади — пола не касаются. Вис на прямых руках, хват на ширине плеч. Поднимай колени выше пояса, в конце подкручивая таз вверх, и опускай за 2–3 секунды. Без раскачки.", a: "hkneel", as: "hkneelslow"},
+    hobl: {h: "Вис на прямых руках, внизу колени согнуты, стопы сзади. Поднимай колени вверх и в сторону — то к правому локтю, то к левому — и опускай медленно, не касаясь пола. Считается каждая сторона.", a: "hobll"}
+  };
+  function barLow(){ return !!(state.k && state.k.low); }
+  function bx(id){ var e = AB_EX[id], lo = barLow() && BAR_LOW[id]; return lo ? fK(e, lo) : e; }
+  function bxDict(ids){ var d = {}; ids.forEach(function(id){ d[id] = bx(id); }); return d; }
+  var BAR_TEST_HIGH = BARABS.cfg.testHint,
+      BAR_TEST_LOW = "Разомнись: повиси 20 секунд с согнутыми коленями, потом 5 спокойных подъёмов коленей и минута отдыха. Потом один подход подъёмов коленей в висе — внизу колени согнуты и пола не касаются — до момента, когда начинает раскачивать или колени уже не доходят до пояса. Сколько чистых повторений вышло — это и есть рабочий максимум.";
+  Object.defineProperty(BARABS.cfg, "testHint", {get: function(){ return barLow() ? BAR_TEST_LOW : BAR_TEST_HIGH; }, enumerable: true, configurable: true});
+  function barHeightToggle(){
+    var low = barLow();
+    var h = '<span class="seg-label">Турник</span><div class="seg modeseg" role="radiogroup" aria-label="Высота турника">';
+    [["high", "Высокий"], ["low", "Низкий"]].forEach(function(o){
+      h += '<button type="button" role="radio" data-act="abarh" data-v="' + o[0] + '" aria-checked="' + ((o[0] === "low") === low) + '">' + o[1] + '</button>';
+    });
+    return h + '</div><p class="bh-hint">' + (low ? "Внизу колени остаются согнутыми, стопы чуть сзади — пола не касаются. Вместо подъёмов прямых ног — выпрямление ног наверху."
+      : "Ноги в висе свободно висят вниз. Если они достают до пола, выбери «Низкий».") + '</p>';
+  }
   function absVariant(){ return state.variant && state.variant.abs === "bar" ? "bar" : "floor"; }
   function absChain(){ return absVariant() === "bar" ? BARABS : ABS; }
   function absVariantToggle(){
@@ -5044,6 +5138,8 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     if(rf) rf.hidden = bar;
     if(rb) rb.hidden = !bar;
     if(rt) rt.textContent = bar ? "Правила для пресса на турнике" : "Правила для пресса";
+    var hb = document.getElementById("abarh");
+    if(hb){ hb.hidden = !bar; hb.innerHTML = bar ? barHeightToggle() : ""; }
   }
   // ---------- кардио: три варианта по инвентарю — дома без инвентаря, скакалка, бег ----------
   // Максимум здесь — выносливость: сколько минут держишь ровный темп без остановки. От него строятся отрезки.
@@ -5105,6 +5201,8 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     if(extra) Object.keys(extra).forEach(function(k){ g[k] = extra[k]; });
     return g;
   }
+  // отрезок с одним упражнением — помним, каким, чтобы в режиме тренировки показать его фигурку и подсказку
+  function cItx(list, sec, rest, x, rl){ var it = cIt(list, sec, rest, CX[x].s, rl); it.ex = x; return it; }
   function cMix(names){ return names.map(function(x){ return CX[x].s.toLowerCase(); }).join(", "); }
   // ---- дома без инвентаря ----
   function homeDay(ctx){
@@ -5117,24 +5215,24 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       for(q = 0; q < n; q++) rows.push(cIt(list, L * 60, 60, "Отрезок " + (q + 1), "спокойный шаг"));
       groups.push(cGroup(n + " " + plural(n, ["отрезок","отрезка","отрезков"]) + " по " + L + " мин в ровном темпе",
         "Меняй упражнения каждую минуту: " + cMix(mix) + ". Темп такой, чтобы можно было говорить короткими фразами. Между отрезками минута спокойного шага.",
-        [rows], CX[mix[0]].a));
+        [rows], CX[mix[0]].a, {exs: exList(CX, mix)}));
       next = "Следующее кардио — через день: между ними можно силовую.";
     } else if(t === "slow"){
       var ex = cPick(pool, ctx.i, 3), W = Math.min(45, 20 + 5 * b), R = Math.max(15, 40 - 3 * b), rounds = Math.min(5, 3 + Math.floor(b / 3)), rows2 = [];
       for(var r = 0; r < rounds; r++) rows2.push(ex.map(function(x, j){
         var last = j === ex.length - 1;
-        return cIt(list, W, last ? 60 : R, CX[x].s, last ? "отдых между кругами" : "отдых");
+        return cItx(list, W, last ? 60 : R, x, last ? "отдых между кругами" : "отдых");
       }));
       groups.push(cGroup(rounds + " " + plural(rounds, ["круг","круга","кругов"]) + ": " + cMix(ex) + " по " + W + " с",
         "Работа " + W + " с в высоком темпе, отдых " + R + " с, между кругами минута. " + CX[ex[0]].h,
-        rows2, CX[ex[0]].a, {circ: true}));
+        rows2, CX[ex[0]].a, {circ: true, exs: exList(CX, ex)}));
       next = "После интервалов дай телу день отдыха от кардио.";
     } else if(t === "lad"){
       var u = cClamp(cRound(M * 10, 30), 30, 120), steps = [1, 2, 3, 2, 1], ex3 = cPick(pool, ctx.i + 1, 5), row = [];
-      steps.forEach(function(k, j){ row.push(cIt(list, u * k, 45, CX[ex3[j]].s, "отдых")); });
+      steps.forEach(function(k, j){ row.push(cItx(list, u * k, 45, ex3[j], "отдых")); });
       groups.push(cGroup("Лесенка " + cLad(steps.map(function(k){ return u * k; })),
         "Отрезки растут и снова уменьшаются, на каждом — своё упражнение: " + cMix(ex3) + ". Между ними 45 секунд отдыха.",
-        [row], CX[ex3[2]].a));
+        [row], CX[ex3[2]].a, {exs: exList(CX, ex3)}));
       next = "Следующее кардио — через день.";
     } else {
       var E = cClamp(Math.round(M * 0.8), 4, 15);
@@ -5152,24 +5250,24 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     groups.push(cGroup("Разминка: 2 минуты марша и вращений руками", "Марш на месте, круги плечами и кистями, лёгкие подскоки на носках.", [[cIt(list, 120, 20, "Разминка", "приготовься")]], "march"));
     if(t === "vol"){
       var n = Math.min(5, 3 + Math.floor(b / 3)), L = cClamp(cRound(M * 0.6 * 60, 15), 30, 300), rows = [], q, mix = cPick(pool, ctx.i, 2);
-      for(q = 0; q < n; q++) rows.push(cIt(list, L, 60, CX[mix[q % 2]].s, "шагом"));
+      for(q = 0; q < n; q++) rows.push(cItx(list, L, 60, mix[q % 2], "шагом"));
       groups.push(cGroup(n + " " + plural(n, ["отрезок","отрезка","отрезков"]) + " по " + cDur(L) + " в ровном темпе",
         "Прыгай спокойно, без рывков: " + cMix(mix) + " по очереди. Сбился — сразу продолжай, время идёт. Между отрезками минута шагом.",
-        [rows], "rope"));
+        [rows], "rope", {exs: exList(CX, mix)}));
       next = "Голени любят отдых: следующую тренировку со скакалкой — через день.";
     } else if(t === "slow"){
       var W = Math.min(45, 25 + 3 * b), R = Math.max(15, 35 - 3 * b), cnt = Math.min(10, 6 + Math.floor(b / 2)), ex = cPick(pool, ctx.i, cnt), row2 = [];
       if(b >= 6){ W = 20; R = 10; cnt = 8; ex = cPick(pool, ctx.i, 8); }
-      ex.forEach(function(x, j){ row2.push(cIt(list, W, j === ex.length - 1 ? 60 : R, CX[x].s, "отдых")); });
+      ex.forEach(function(x, j){ row2.push(cItx(list, W, j === ex.length - 1 ? 60 : R, x, "отдых")); });
       groups.push(cGroup((b >= 6 ? "Табата: " : "") + cnt + " × " + W + " с, отдых " + R + " с",
         (b >= 6 ? "Восемь отрезков по 20 секунд на пределе и 10 секунд отдыха. " : "Быстро, но технично, отдых — шагом. ") + CX[ex[0]].h,
-        [row2], "ropealt", {circ: cnt >= 5}));
+        [row2], "ropealt", {circ: cnt >= 5, exs: exList(CX, ex)}));
       next = "После интервалов — день без прыжков.";
     } else if(t === "lad"){
       var u = cClamp(cRound(M * 8, 15), 30, 60), steps = [1, 2, 3, 2, 1], row = [], ex3 = cPick(pool, ctx.i + 1, 5);
-      steps.forEach(function(k, j){ row.push(cIt(list, u * k, 45, CX[ex3[j]].s, "отдых")); });
+      steps.forEach(function(k, j){ row.push(cItx(list, u * k, 45, ex3[j], "отдых")); });
       groups.push(cGroup("Лесенка " + cLad(steps.map(function(k){ return u * k; })),
-        "Отрезки растут и снова уменьшаются: " + cMix(ex3) + ". Между ними 45 секунд отдыха.", [row], "rope"));
+        "Отрезки растут и снова уменьшаются: " + cMix(ex3) + ". Между ними 45 секунд отдыха.", [row], "rope", {exs: exList(CX, ex3)}));
       next = "Следующее кардио — через день.";
     } else {
       var rows3 = [], k3;
@@ -6253,6 +6351,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     // то же для пресса на турнике (3.10): программа и выбранный вариант раздела
     if(nm.k && !om.k) out.k = old.k;
     if(nm.vabs && !om.vabs) out.variant.abs = old.variant.abs;
+    if(nm.klow && !om.klow && !om.k) out.k.low = old.k.low;
     // вес тела: по каждому дню берём более позднюю правку (удаление — тоже правка)
     Object.keys(old.bw || {}).forEach(function(d){ if(!out.bw[d] || old.bw[d].at > out.bw[d].at) out.bw[d] = old.bw[d]; });
     // отметки: объединяем, ничего не теряем
@@ -9285,6 +9384,12 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   // ---------- что нового ----------
   var WN_KEY = "pullups-seen-ver", WN = null;
   var NEWS = [
+    {v: 312, items: [
+      {e: "🧗", t: "Пресс на низком турнике", d: "Если турник низкий и в висе ноги достают до пола, выбери в настройках раздела «Турник: Низкий». Внизу колени останутся согнутыми, а подъёмы прямых ног заменит выпрямление ног наверху. Фигурки, подсказки и тест подстроятся.", go: "barlow-open", btn: "Открыть настройки"}
+    ]},
+    {v: 311, items: [
+      {e: "🎞️", t: "Фигурка для каждого упражнения в круге", d: "В кругах пресса и гантелей и в смешанных отрезках кардио теперь видны все упражнения, а не одно: у каждого своя фигурка, а если на неё нажать — крупно и с подсказкой, как делать. В режиме тренировки показано то упражнение, которое идёт сейчас."}
+    ]},
     {v: 310, items: [
       {e: "🧗", t: "Пресс на турнике", d: "У раздела «Пресс» появился второй вариант — «На турнике». 30 тренировок: подъёмы коленей и прямых ног в висе, медленные и косые подъёмы, удержание «колени у груди», а между ними немного упражнений на полу, чтобы отдыхал хват. Нагрузка считается от максимума подъёмов коленей в висе. Вариант переключается в настройках раздела, программа на полу и её отметки остаются.", go: "barabs-open", btn: "Открыть"},
       {e: "📐", t: "Медаль «Уголок»", d: "За 500 подъёмов коленей и ног в висе. Каждый такой подъём даёт 2 очка опыта: он тяжелее скручивания."}
@@ -9418,6 +9523,14 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       if(sdt){ sdt.open = true; setTimeout(function(){ var sr = document.getElementById("snowRow"); if(sr && sr.scrollIntoView) try { sr.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "center"}); } catch(e){} }, 60); }
     }
     else if(go === "fig-demo") figvOpen("run", "Лёгкий бег", "Нажми на любую фигурку в тренировке — она откроется вот так. Кнопка «Замедлить» показывает движение вдвое медленнее.");
+    else if(go === "barlow-open"){
+      if(tabsOff.abs){ delete tabsOff.abs; tabsOffSave(); }
+      if(!state.variant) state.variant = {};
+      if(state.variant.abs !== "bar"){ state.variant.abs = "bar"; ABS.view = null; BARABS.view = null; save(); }
+      TAB = "abs"; HD["abs:phead"] = "set";
+      try { localStorage.setItem(TKEY, TAB); } catch(e){}
+      navPush(); render();
+    }
     else if(go === "barabs-open"){
       if(tabsOff.abs){ delete tabsOff.abs; tabsOffSave(); }
       if(!state.variant) state.variant = {};
@@ -11871,7 +11984,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       onFail: function(msg){ if(FC) FC.err = msg; renderFocus(); }
     });
   }
-  function focusName(info){ return (info.it && info.it.lab) || (info.group && info.group.title) || "Подход"; }
+  function focusName(info){ var fe = exOf(info.it, info.group); return (fe && fe.n) || (info.it && info.it.lab) || (info.group && info.group.title) || "Подход"; }
   function focusRound(info){
     var g = info.group;
     if(!g || !(g.circ || g.rnum) || g.rows.length < 2) return "";
@@ -11889,7 +12002,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       if(seen && log[it.idx] == null) out = {it: it, g: g};
     }); }); });
     if(!out) return "";
-    var nm = out.it.lab || out.g.title, cur = focusName(info);
+    var oe = exOf(out.it, out.g), nm = (oe && oe.n) || out.it.lab || out.g.title, cur = focusName(info);
     if(nm === cur) return "";
     return nm + " · " + (isSec(out.it.kind) && isCardioKey(key) ? cDur(out.it.target) : out.it.target + (isSec(out.it.kind) ? " с" : ""));
   }
@@ -11962,7 +12075,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       h += '</div><div class="fc-bot"></div>';
     } else {
       var it = info.it, sec = isSec(it.kind), val = focusVal == null ? it.target : focusVal;
-      var hint = splitHint(info.group.hint).lead, round = focusRound(info), next = focusNext(focusKey, info);
+      var fex = exOf(it, info.group), hint = splitHint(fex ? fex.h : info.group.hint).lead, round = focusRound(info), next = focusNext(focusKey, info);
       var camMode = focusCamMode(focusKey, info);
       var fp = FP && FP.key === focusKey && FP.idx === info.it.idx ? FP : null, busy = !!(FH || fp);
       var ringF = FH ? Math.min(1, (Date.now() - FH.start) / (FH.target * 1000)) : fp ? Math.min(1, 1 - (fp.end - Date.now()) / (fp.len * 1000)) : ri ? ri.f : 1;
@@ -11970,6 +12083,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       h += '<div class="fc-mid"><p class="fc-ex">' + esc(focusName(info)) + '</p>';
       var cz = isCardioKey(focusKey) && sec;
       h += '<p class="fc-sub">' + (round ? round + " · " : "") + (cz ? "отрезок " : "подход ") + info.n + " из " + info.total + (sec ? (cz ? " · " + cDur(it.target) : " · держать " + it.target + " с") : "") + '</p>';
+      if(fex && FIGS[fex.a]) h += '<div class="fc-fig">' + figure(fex.a, fex.n, fex.h) + '</div>';
       if(hint) h += '<p class="fc-lead">' + esc(hint) + '</p>';
       if(info.group.board) h += '<div class="fc-map">' + boardMapHtml(info.group.board, "Схема доски: " + info.group.title) + '</div>';
       h += focusDots(focusKey, info);
@@ -12621,6 +12735,16 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       flash(cvv === "rope" ? "Кардио со скакалкой" : cvv === "run" ? "Бег: на улице или на дорожке" : "Кардио дома без инвентаря");
       return;
     }
+    if(act === "abarh"){
+      var lowv = b.getAttribute("data-v") === "low";
+      if(barLow() === lowv) return;
+      undoPush("Высота турника вернулась");
+      state.k.low = lowv;
+      BARABS.view = null; sel = null;
+      save(); render();
+      flash(lowv ? "Низкий турник: внизу колени согнуты, вместо прямых ног — выпрямление наверху" : "Высокий турник: ноги в висе свободно висят вниз");
+      return;
+    }
     if(act === "avariant"){
       var avv = b.getAttribute("data-v") === "bar" ? "bar" : "floor";
       if(!state.variant) state.variant = {};
@@ -13177,6 +13301,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
 
   document.addEventListener("keydown", function(ev){
     if(ev.key === "Escape" && FIGV){ figvClose(); return; }
+    if(FIGV) return;
     if(ev.key === "Escape" && LVT && !document.getElementById("lvlUp").hidden){ lvlUpHide(); return; }
     if(ev.key === "Enter" && ev.target && ev.target.id === "frCode"){ ev.preventDefault(); frAdd(); return; }
     if(ev.key === "Enter" && ev.target && ev.target.id === "bwIn"){ ev.preventDefault(); bwSave(); return; }
