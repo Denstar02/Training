@@ -1825,7 +1825,13 @@ button.fig:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-height:740px){.fc-fig .fig .rig{width:92px}}
 .fig-dlg{z-index:68}
 /* 3.12: высота турника */
-.bh-hint{margin:6px 0 0;font-size:var(--fs-xs);line-height:1.4;color:var(--muted);max-width:420px}
+.bh-hint{margin:6px 0 0;font-size:var(--fs-xs);line-height:1.4;color:var(--muted);max-width:60ch}
+/* 3.13: на широком экране — как у отжиманий: «Вариант» и «Темп» в одну строку, «Турник» под «Вариантом» той же ширины */
+@media (min-width:640px){
+  .maxrow > #avariant{grid-column:1}
+  .maxrow > #amode{grid-column:2;min-width:260px}
+  .maxrow > #abarh{grid-column:1;order:1}
+}
 </style>
 </head>
 <body>
@@ -2754,7 +2760,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   var DONATE = "https://www.donationalerts.com/r/denstar02";
   var CONSENT_V = "2026-10-17";   // поменяй дату, если существенно изменишь согласие, — все подтвердят заново
   // версия: APP_MAJOR — крупные изменения, APP_BUILD_N — номер сборки, каждая новая прибавляет сотую
-  var APP_MAJOR = 3, APP_BUILD_N = 12;
+  var APP_MAJOR = 3, APP_BUILD_N = 13;
   var APP_VERSION = (APP_MAJOR + APP_BUILD_N / 100).toFixed(2);
   var APP_BUILD = APP_MAJOR * 100 + APP_BUILD_N;   // 1.35 → 135, 2.01 → 201
   var KEY = "pullups-v1", TKEY = "pullups-tab", THKEY = "pullups-theme";
