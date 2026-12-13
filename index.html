@@ -1820,7 +1820,7 @@ button.fig:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .exs-it{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
 .exs-it .fig{width:100%}
 .exs-it .fig .rig{width:100%}
-.exs-it > span{font-size:12px;line-height:1.2;font-weight:600;color:var(--ink);text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.exs-it > span{max-width:100%;font-size:12px;line-height:1.2;font-weight:600;color:var(--ink);text-align:center;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fc-fig .fig .rig{width:120px}
 @media (max-height:740px){.fc-fig .fig .rig{width:92px}}
 .fig-dlg{z-index:68}
@@ -2451,7 +2451,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         <li>Не доходи до отказа: заканчивай подход, когда в запасе ещё 2–3 повторения.</li>
         <li>Если хват устаёт раньше пресса, делай подходы короче или возьми лямки. В день подтягиваний качай пресс после них, а не перед ними.</li>
         <li>Турник низкий и в висе ноги достают до пола — выбери в настройках «Турник: Низкий». Внизу колени останутся согнутыми, а подъёмы прямых ног заменит выпрямление ног наверху.</li>
-        <li>Упражнения на полу — «супермен», велосипед, «мёртвый жук» и планка — дают отдохнуть хвату и укрепляют спину.</li>
+        <li>Все упражнения — на турнике, коврик не нужен. Между подходами отпускай перекладину и встряхивай руки, чтобы хват успевал отдохнуть.</li>
         <li>Дыши ровно: выдох, когда поднимаешь ноги.</li>
         <li>При болях в плечах или пояснице, во время беременности и после операций на животе и спине сначала посоветуйся с врачом.</li>
         <li>Тренировки идут подряд, а не по дням недели. Пропустил день — ничего не сгорает, просто продолжай со следующей.</li>
@@ -2760,7 +2760,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   var DONATE = "https://www.donationalerts.com/r/denstar02";
   var CONSENT_V = "2026-10-17";   // поменяй дату, если существенно изменишь согласие, — все подтвердят заново
   // версия: APP_MAJOR — крупные изменения, APP_BUILD_N — номер сборки, каждая новая прибавляет сотую
-  var APP_MAJOR = 3, APP_BUILD_N = 13;
+  var APP_MAJOR = 3, APP_BUILD_N = 14;
   var APP_VERSION = (APP_MAJOR + APP_BUILD_N / 100).toFixed(2);
   var APP_BUILD = APP_MAJOR * 100 + APP_BUILD_N;   // 1.35 → 135, 2.01 → 201
   var KEY = "pullups-v1", TKEY = "pullups-tab", THKEY = "pullups-theme";
@@ -3683,6 +3683,21 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       label: "Колени к груди, ноги вперёд до горизонтали, снова колени к груди и вниз — ноги внизу согнуты", k: [HS_L, HS_TKL, HS_LG, HS_LG, HS_TKL]},
     hobll: {v: "f", d: 4.4, at: [0, .2, .3, .5, .7, .8], pr: {bar: 20, grip: [54, 106], fl: 119}, still: .25,
       label: "Косой подъём коленей на низком турнике: внизу колени согнуты, колени уходят вверх и в сторону", k: [HFO_D, HFO_R, HFO_R, HFO_D, HFO_L, HFO_L]}
+  });
+  // ---- только турник (3.14): «велосипед» в висе и вис с напряжённым прессом ----
+  var HS_B1 = fK(HS, {t: -3, l: [104, 108, -30]}), HS_B2 = fK(HS, {t: -3, r: [102, 106, -30]});
+  var HS_LB1 = fK(HS_L, {t: -3, l: [106, 130, -80]}), HS_LB2 = fK(HS_L, {t: -3, r: [104, 128, -80]});
+  var HS_HL = fK(HS, {p: [80, 82], t: -3, c: -2, l: [12, 4, -50], r: [10, 3, -50]});
+  var HS_HLL = fK(HS_L, {t: -3, c: -2});
+  (function(o){ for(var k in o) FIGS[k] = o[k]; })({
+    hbike: {v: "s", d: 3.4, at: [0, .25, .5, .75], pr: HB, still: .25,
+      label: "«Велосипед» в висе: колени по очереди подтягиваются к груди", k: [HS, HS_B1, HS, HS_B2]},
+    hbikel: {v: "s", d: 3.4, at: [0, .25, .5, .75], pr: HBL, still: .25,
+      label: "«Велосипед» на низком турнике: колени по очереди к груди, внизу ноги согнуты", k: [HS_L, HS_LB1, HS_L, HS_LB2]},
+    hhang: {v: "s", d: 4, pr: HB, still: 0,
+      label: "Вис с напряжённым прессом: руки прямые, таз подкручен, ноги вместе чуть впереди", k: [HS_HL, fK(HS_HL, {p: [80, 82.6]})]},
+    hhangl: {v: "s", d: 4, pr: HBL, still: 0,
+      label: "Вис с напряжённым прессом на низком турнике: колени согнуты, стопы сзади", k: [HS_HLL, fK(HS_HLL, {p: [80, 82.6]})]}
   });
   // ---------- фигурка крупно ----------
   var FIGV = null;
@@ -4969,7 +4984,9 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     htuck: {n: "Колени у груди", s: "Колени у груди", h: "Повисни и подтяни колени к груди, спина чуть скруглена, плечи не поднимаются к ушам. Держи без раскачки и дыши ровно.", a: "htuck", bar: 1},
     hlsit: {n: "«Уголок» в висе", s: "Уголок", h: "Повисни, подтяни колени к груди и выпрями ноги вперёд до горизонтали. Держи, плечи не поднимаются к ушам. Если ноги опускаются, согни колени — получится удержание «колени у груди».", a: "hlsit", bar: 1},
     // для низкого турника вместо подъёмов прямых ног
-    hlegx: {n: "Подъём коленей с выпрямлением ног", s: "Выпрямление", h: "Вис на прямых руках, внизу колени согнуты. Подтяни колени к груди, выпрями ноги вперёд до горизонтали, задержись на мгновение, снова согни и опусти колени — пола не касаясь. Медленно, без раскачки.", a: "hlegx", bar: 1}
+    hbike: {n: "«Велосипед» в висе", s: "Велосипед", h: "Вис на прямых руках. Поочерёдно подтягивай колени к груди — правое, левое, — как будто крутишь педали. Медленно и без раскачки, каждое колено считается.", a: "hbike", bar: 1},
+    hhang: {n: "Вис с напряжённым прессом", s: "Вис", h: "Повисни на прямых руках, лопатки чуть опущены. Напряги пресс и ягодицы, таз слегка подкручен, ноги вместе и немного впереди. Держи без раскачки и дыши ровно.", a: "hhang", bar: 1},
+    hlegx: {n: "Подъём коленей с выпрямлением ног", s: "Ноги", h: "Вис на прямых руках, внизу колени согнуты. Подтяни колени к груди, выпрями ноги вперёд до горизонтали, задержись на мгновение, снова согни и опусти колени — пола не касаясь. Медленно, без раскачки.", a: "hlegx", bar: 1}
   };
   function absDay(ctx){
     var t = ctx.type, MP = ctx.MP, list = ctx.list, re = ctx.re, b = ctx.block, base = ctx.base, M = ctx.max, groups = [], next = "";
@@ -5039,7 +5056,9 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   // рабочий максимум — подъёмы коленей в висе за один подход; упражнения на полу между ними дают отдохнуть хвату
   function barDay(ctx){
     var t = ctx.type, MP = ctx.MP, list = ctx.list, re = ctx.re, b = ctx.block, base = ctx.base, M = ctx.max, groups = [], next = "";
-    // в висе устаёт и хват, поэтому в «Подряд» отдых длиннее, чем на полу
+    // всё на турнике, поэтому устаёт и хват: в «Подряд» отдых длиннее, чем на полу.
+    // номера подходов в каждом дне те же, что были с упражнениями на полу (3.10–3.13), — старые отметки ложатся на свои места
+    var legEx = barLow() ? "hlegx" : "hleg";
     var day = MP === MODES.day, rest = day ? MP.restSet : 90, gap = day ? MP.restSet : 120;
     var restHint = day ? MP.setHint : "Отдых полторы минуты между подходами, две — между упражнениями.";
     function g(ex, sets, reps, kind, extra, name){
@@ -5051,35 +5070,37 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     }
     if(t === "vol"){
       g("hknee", Math.min(5, 3 + Math.floor(b / 2)), re(base + 0.15), "rep");
-      g(barLow() ? "hlegx" : "hleg", Math.min(3, 2 + Math.floor(b / 3)), re((base + 0.15) * 0.5), "rep");
+      g(legEx, Math.min(3, 2 + Math.floor(b / 3)), re((base + 0.15) * 0.5), "rep");
       next = "Следующую тренировку делай завтра или через день.";
     } else if(t === "slow"){
       g("hknee", Math.min(4, 2 + Math.floor(b / 3)), re(base), "slow", "Здесь медленно: 2 секунды вверх, задержка наверху и 3 секунды вниз.", "Медленные подъёмы коленей");
       // «уголок» — во второй половине программы и когда подъёмов коленей уже хватает на него
       var lsit = M >= 12 && b >= 4;
       g(lsit ? "hlsit" : "htuck", 3, lsit ? Math.min(15, 5 + 2 * (b - 4)) : Math.min(30, 10 + 3 * b), "sec");
-      g("superman", 3, Math.min(12, 6 + b), "rep");
+      g("hobl", 3, Math.max(2, 2 * Math.round(re(base) / 2)), "slow", "Здесь медленно: 2 секунды вверх, 3 — вниз.", "Медленные косые подъёмы");
       next = "После медленных мышцы могут побаливать: следующую тренировку лучше через день.";
     } else if(t === "lad"){
-      var rounds = MP.ladRounds(b), order = ["hknee", "bicycle", "hobl", "deadbug"], rows = [];
-      var rr = {hknee: re(base), bicycle: re(base * 1.6), hobl: Math.max(2, 2 * Math.round(re(base) / 2)), deadbug: re(base)};
-      var inR = day ? MP.ladIn : 30, outR = day ? MP.ladOut : 120;
+      var rounds = MP.ladRounds(b), order = ["hknee", "hbike", "hobl", legEx], rows = [];
+      var rr = {hknee: re(base), hbike: Math.max(2, 2 * Math.round(re(base * 1.2) / 2)), hobl: Math.max(2, 2 * Math.round(re(base) / 2))};
+      rr[legEx] = re(base * 0.5);
+      var inR = day ? MP.ladIn : 40, outR = day ? MP.ladOut : 120;
       for(var q = 0; q < rounds; q++) rows.push(order.map(function(ex, j){
         var last = j === order.length - 1, lastRound = q === rounds - 1;
         var it = list(1, rr[ex], "rep", null, last ? (lastRound ? null : outR) : inR)[0];
         it.lab = AB_EX[ex].s; it.ex = ex;
         return it;
       }));
-      groups.push({circ: true, title: rounds + " " + plural(rounds, ["круг","круга","кругов"]) + ": колени, велосипед, косые, «жук»",
-        hint: "Круг — турник и пол по очереди: " + rr.hknee + " " + plural(rr.hknee, ["подъём","подъёма","подъёмов"]) + " коленей в висе, " +
-          rr.bicycle + " " + plural(rr.bicycle, ["касание","касания","касаний"]) + " в велосипеде, " +
+      var nl = rr[legEx];
+      groups.push({circ: true, title: rounds + " " + plural(rounds, ["круг","круга","кругов"]) + ": колени, велосипед, косые, ноги",
+        hint: "Круг — четыре упражнения на турнике: " + rr.hknee + " " + plural(rr.hknee, ["подъём","подъёма","подъёмов"]) + " коленей, " +
+          rr.hbike + " " + plural(rr.hbike, ["повторение","повторения","повторений"]) + " «велосипеда», " +
           rr.hobl + " " + plural(rr.hobl, ["косой подъём","косых подъёма","косых подъёмов"]) + " и " +
-          rr.deadbug + " " + plural(rr.deadbug, ["раз","раза","раз"]) + " «мёртвого жука». " +
-          (day ? MP.ladHint : "Между упражнениями 30 секунд — как раз перейти от турника к коврику, между кругами две минуты.") + " На полу поясница прижата.",
+          nl + " " + plural(nl, ["подъём","подъёма","подъёмов"]) + (legEx === "hlegx" ? " коленей с выпрямлением ног. " : " ног. ") +
+          (day ? MP.ladHint : "Между упражнениями 40 секунд: отпусти перекладину и встряхни руки. Между кругами — две минуты."),
         rows: rows, ladder: true, anim: bx("hobl").a, exs: exList(bxDict(order), order)});
       next = "Следующую тренировку делай завтра или через день.";
     } else {
-      g("plank", 3, Math.min(60, 20 + 5 * b), "plank");
+      g("hhang", 3, Math.min(45, 15 + 4 * b), "sec");
       g("htuck", 2, Math.min(20, 8 + 2 * b), "sec");
       g("hknee", MP.lightSets, Math.max(1, Math.floor(0.3 * M)), "rep");
       next = "Лёгкая тренировка восстанавливает: следующую можно уже завтра.";
@@ -5105,7 +5126,9 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   // низкий турник: внизу колени согнуты, стопы сзади — до пола не достают; подъёмы прямых ног заменяет выпрямление ног наверху
   var BAR_LOW = {
     hknee: {h: "Турник низкий, поэтому внизу колени остаются согнутыми, стопы чуть сзади — пола не касаются. Вис на прямых руках, хват на ширине плеч. Поднимай колени выше пояса, в конце подкручивая таз вверх, и опускай за 2–3 секунды. Без раскачки.", a: "hkneel", as: "hkneelslow"},
-    hobl: {h: "Вис на прямых руках, внизу колени согнуты, стопы сзади. Поднимай колени вверх и в сторону — то к правому локтю, то к левому — и опускай медленно, не касаясь пола. Считается каждая сторона.", a: "hobll"}
+    hobl: {h: "Вис на прямых руках, внизу колени согнуты, стопы сзади. Поднимай колени вверх и в сторону — то к правому локтю, то к левому — и опускай медленно, не касаясь пола. Считается каждая сторона.", a: "hobll"},
+    hbike: {h: "Вис на прямых руках, внизу колени согнуты, стопы сзади — пола не касаются. Поочерёдно подтягивай колени к груди — правое, левое, — как будто крутишь педали. Медленно, каждое колено считается.", a: "hbikel"},
+    hhang: {h: "Повисни на прямых руках, лопатки чуть опущены, колени согнуты, стопы сзади — пола не касаются. Напряги пресс и ягодицы, таз слегка подкручен. Держи без раскачки и дыши ровно.", a: "hhangl"}
   };
   function barLow(){ return !!(state.k && state.k.low); }
   function bx(id){ var e = AB_EX[id], lo = barLow() && BAR_LOW[id]; return lo ? fK(e, lo) : e; }
@@ -5137,7 +5160,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     if(box) box.innerHTML = absVariantToggle();
     var bar = absVariant() === "bar";
     var lg = document.getElementById("alegH");
-    if(lg) lg.innerHTML = '<i class="h"></i>' + (bar ? "Секунды: удержания в висе и планка" : "Секунды: планка и «лодочка»");
+    if(lg) lg.innerHTML = '<i class="h"></i>' + (bar ? "Секунды: удержания в висе" : "Секунды: планка и «лодочка»");
     var mg = document.getElementById("amaxGrp");
     if(mg) mg.setAttribute("aria-label", bar ? "Рабочий максимум подъёмов коленей в висе" : "Рабочий максимум скручиваний");
     var rf = document.getElementById("arulesFloor"), rb = document.getElementById("arulesBar"), rt = document.getElementById("arulesT");
@@ -9390,6 +9413,9 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   // ---------- что нового ----------
   var WN_KEY = "pullups-seen-ver", WN = null;
   var NEWS = [
+    {v: 314, items: [
+      {e: "🧗", t: "Пресс на турнике — только турник", d: "В варианте «На турнике» больше нет упражнений на полу: коврик не нужен, заниматься можно хоть на работе. В круге теперь подъёмы коленей, «велосипед» в висе, косые подъёмы и подъёмы ног, в медленный день вместо «супермена» — медленные косые подъёмы, в лёгкий день вместо планки — вис с напряжённым прессом. Уже сделанные подходы остались на своих местах."}
+    ]},
     {v: 312, items: [
       {e: "🧗", t: "Пресс на низком турнике", d: "Если турник низкий и в висе ноги достают до пола, выбери в настройках раздела «Турник: Низкий». Внизу колени останутся согнутыми, а подъёмы прямых ног заменит выпрямление ног наверху. Фигурки, подсказки и тест подстроятся.", go: "barlow-open", btn: "Открыть настройки"}
     ]},
