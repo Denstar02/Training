@@ -1832,6 +1832,15 @@ button.fig:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .maxrow > #amode{grid-column:2;min-width:260px}
   .maxrow > #abarh{grid-column:1;order:1}
 }
+
+/* 3.17: начать свою программу заново */
+.rsbtn svg{width:18px;height:18px;flex:0 0 auto}
+.pchip.rsbtn svg{width:16px;height:16px}
+.pchip.armed,.linkbtn.rsbtn.armed{border-color:var(--danger);color:var(--danger)}
+.pchip.armed svg{color:var(--danger)}
+#custChips{margin-top:12px}
+.rsbox{margin:calc(var(--s2) - var(--s4)) 0 var(--s4)}
+.rsbox .linkbtn{margin-top:0}
 </style>
 </head>
 <body>
@@ -2760,7 +2769,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   var DONATE = "https://www.donationalerts.com/r/denstar02";
   var CONSENT_V = "2026-10-17";   // поменяй дату, если существенно изменишь согласие, — все подтвердят заново
   // версия: APP_MAJOR — крупные изменения, APP_BUILD_N — номер сборки, каждая новая прибавляет сотую
-  var APP_MAJOR = 3, APP_BUILD_N = 16;
+  var APP_MAJOR = 3, APP_BUILD_N = 17;
   var APP_VERSION = (APP_MAJOR + APP_BUILD_N / 100).toFixed(2);
   var APP_BUILD = APP_MAJOR * 100 + APP_BUILD_N;   // 1.35 → 135, 2.01 → 201
   var KEY = "pullups-v1", TKEY = "pullups-tab", THKEY = "pullups-theme";
@@ -2795,7 +2804,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   normalizeTab();
   var SETS = ["подход","подхода","подходов"];
   // тип дня: 0 — смазка канавки, 1 — удержания и подходы, 2 — лесенки/тест
-  function fresh(){ return {v:4, profile:{name:"", photo:""}, fin:{}, lastEvent:null, notes:{}, reacts:{}, feed:[], onb:{done:false}, updatedAt:0, mode:{pull:"short", push:"short", squat:"short", abs:"short", stretch:"short", cardio:"short"}, variant:{push:"classic", cardio:"home", abs:"floor"}, start:null, timer:null, p:{startMax:15, max:null, tests:{}}, s:{startMax:25, max:null, tests:{}}, b:{startMax:12, max:null, tests:{}}, g:{startMax:12, max:null, tests:{}, weight:0, autoAt:0}, a:{startMax:20, max:null, tests:{}}, k:{startMax:8, max:null, tests:{}}, bw:{}, h:{startMax:6, max:null, tests:{}}, j:{startMax:3, max:null, tests:{}}, r:{startMax:3, max:null, tests:{}}, t:{front:40, side:45, tests:{}}, u:{startMax:4, max:null, tests:{}, legacy:0}, custom:{progs:[], cur:null, mount:{pull:null, push:null, squat:null, abs:null, cardio:null, stretch:null}}, startMax:4, test4:null, test8:null, logs:{}, times:{}, cycles:[]}; }
+  function fresh(){ return {v:4, profile:{name:"", photo:""}, fin:{}, lastEvent:null, notes:{}, reacts:{}, feed:[], onb:{done:false}, updatedAt:0, mode:{pull:"short", push:"short", squat:"short", abs:"short", stretch:"short", cardio:"short"}, variant:{push:"classic", cardio:"home", abs:"floor"}, start:null, timer:null, p:{startMax:15, max:null, tests:{}}, s:{startMax:25, max:null, tests:{}}, b:{startMax:12, max:null, tests:{}}, g:{startMax:12, max:null, tests:{}, weight:0, autoAt:0}, a:{startMax:20, max:null, tests:{}}, k:{startMax:8, max:null, tests:{}}, bw:{}, h:{startMax:6, max:null, tests:{}}, j:{startMax:3, max:null, tests:{}}, r:{startMax:3, max:null, tests:{}}, t:{front:40, side:45, tests:{}}, u:{startMax:4, max:null, tests:{}, legacy:0}, custom:{progs:[], cur:null, mount:{pull:null, push:null, squat:null, abs:null, cardio:null, stretch:null}, gone:{}}, startMax:4, test4:null, test8:null, logs:{}, lt:{}, times:{}, cycles:[]}; }
   function normalize(s){
     var f = fresh();
     if(!s || typeof s !== "object") return f;
@@ -2828,6 +2837,15 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     f.lastEvent = (s.lastEvent && typeof s.lastEvent === "object" && typeof s.lastEvent.title === "string") ? s.lastEvent : null;
     f.times = (s.times && typeof s.times === "object") ? s.times : {};
     f.cycles = Array.isArray(s.cycles) ? s.cycles : [];
+    // когда правили каждую отметку (3.17): {ключ: [секунды или null — по номеру отметки]}
+    f.lt = {};
+    if(s.lt && typeof s.lt === "object" && !Array.isArray(s.lt)) Object.keys(s.lt).forEach(function(k){
+      var a = s.lt[k]; if(!Array.isArray(a)) return;
+      var o = [], j;
+      for(j = 0; j < a.length && j < 5000; j++) o.push(typeof a[j] === "number" && a[j] > 0 && isFinite(a[j]) ? Math.floor(a[j]) : null);
+      while(o.length && o[o.length - 1] == null) o.pop();
+      if(o.length) f.lt[k] = o;
+    });
     // старые ключи без режима переводим в режим «на весь день»
     var MD0 = {};
     (function(){
@@ -2902,7 +2920,11 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       f.u.legacy = old;
     }
     var C0 = s.custom && typeof s.custom === "object" ? s.custom : {};
-    f.custom = {progs: [], cur: typeof C0.cur === "string" ? C0.cur : null, mount: {}};
+    f.custom = {progs: [], cur: typeof C0.cur === "string" ? C0.cur : null, mount: {}, gone: {}};
+    // удалённые программы (3.17): {id: когда удалили}, чтобы другая копия не вернула программу обратно
+    if(C0.gone && typeof C0.gone === "object" && !Array.isArray(C0.gone)) Object.keys(C0.gone).forEach(function(id){
+      var tg = C0.gone[id]; if(typeof tg === "number" && tg > 0 && isFinite(tg)) f.custom.gone[id] = tg;
+    });
     var M0 = C0.mount && typeof C0.mount === "object" ? C0.mount : {};
     ["pull", "push", "squat", "abs", "dumb", "cardio", "stretch"].forEach(function(tb2){ f.custom.mount[tb2] = typeof M0[tb2] === "string" ? M0[tb2] : null; });
     (Array.isArray(C0.progs) ? C0.progs : []).forEach(function(p){
@@ -2986,9 +3008,15 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         })
       };
     });
-    return {id: p.id, name: String(p.name || "Программа").slice(0, 60),
+    var o = {id: p.id, name: String(p.name || "Программа").slice(0, 60),
       count: clampInt(p.count, 1, 120, Math.max(1, days.length * 4)),
       sched: p.sched === "week" ? "week" : "chain", days: days};
+    // at — когда программу правили последний раз, re — с каких сквозных номеров занятий она начиналась заново
+    if(typeof p.at === "number" && p.at > 0 && isFinite(p.at)) o.at = p.at;
+    var re = [];
+    (Array.isArray(p.re) ? p.re : []).forEach(function(x){ x = clampInt(x, 1, 1000000, 0); if(x > 0 && (!re.length || x > re[re.length - 1])) re.push(x); });
+    if(re.length) o.re = re.slice(-100);
+    return o;
   }
 
   // ---------- что и куда сохранено ----------
@@ -3026,13 +3054,82 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     return "{" + a.join(",") + "}";
   }
   function clkOf(st, k){ return st && st.clk && typeof st.clk[k] === "number" ? st.clk[k] : 0; }
-  function clkBase(){ CLKB = {}; CLK.forEach(function(k){ CLKB[k] = canon(clkGet(state, k)); }); }
+  function clkBase(){ CLKB = {}; CLK.forEach(function(k){ CLKB[k] = canon(clkGet(state, k)); }); ltBase(); }
   function clkMark(){
     if(!CLKB){ clkBase(); return; }
     CLK.forEach(function(k){
       var c = canon(clkGet(state, k));
       if(c !== CLKB[k]){ if(!state.clk) state.clk = {}; state.clk[k] = state.updatedAt || Date.now(); CLKB[k] = c; }
     });
+  }
+
+  // ---------- время правки отметок и своих программ (3.17) ----------
+  // Отметку ставят, меняют и убирают на любом устройстве. Чтобы при сложении копий убранная отметка не вернулась
+  // из облака, у каждой отметки хранится секунда последней правки (state.lt), у своей программы — время правки (at),
+  // у удалённой программы — время удаления (custom.gone). Побеждает более поздняя правка.
+  // Отметки без времени (поставленные до 3.17) складываются как раньше: ничего не теряется.
+  var LTB, PGB;   // снимок отметок и программ после последнего сохранения или сложения копий
+  function progCanon(p){ var c = {}; Object.keys(p).forEach(function(k){ if(k !== "at") c[k] = p[k]; }); return canon(c); }
+  function ltBase(){
+    // что принесло сложение копий, переносим в снимки «Отменить»: отмена своей отметки не уберёт пришедшую с другого устройства
+    if(LTB && typeof UNDO !== "undefined" && UNDO && UNDO.length) undoRebase(LTB, state.logs || {});
+    LTB = {}; PGB = {};
+    Object.keys(state.logs || {}).forEach(function(k){ var l = state.logs[k]; if(Array.isArray(l)) LTB[k] = l.slice(); });
+    ((state.custom && state.custom.progs) || []).forEach(function(p){ PGB[p.id] = progCanon(p); });
+  }
+  function undoRebase(prev, cur){
+    var ch = [], seen = {};
+    function cmp(k){
+      if(seen[k]) return;
+      seen[k] = 1;
+      var a = Array.isArray(cur[k]) ? cur[k] : [], b = prev[k] || [], n = Math.max(a.length, b.length);
+      for(var i = 0; i < n; i++){ var x = a[i] == null ? null : a[i], y = b[i] == null ? null : b[i]; if(x !== y) ch.push([k, i, x]); }
+    }
+    Object.keys(cur).forEach(cmp);
+    Object.keys(prev).forEach(cmp);
+    if(!ch.length) return;
+    UNDO.forEach(function(u){
+      if(!u.snap) return;
+      var o; try { o = JSON.parse(u.snap); } catch(e){ return; }
+      if(!o.logs || typeof o.logs !== "object") return;
+      ch.forEach(function(c){
+        var l = Array.isArray(o.logs[c[0]]) ? o.logs[c[0]] : (o.logs[c[0]] = []);
+        while(l.length <= c[1]) l.push(null);
+        l[c[1]] = c[2];
+      });
+      try { u.snap = JSON.stringify(o); } catch(e){}
+    });
+  }
+  function ltMark(){
+    if(!LTB || !PGB){ ltBase(); return; }
+    var ms = state.updatedAt || Date.now(), sec = Math.floor(ms / 1000), logs = state.logs || {}, seen = {};
+    function cmp(k){
+      if(seen[k]) return;
+      seen[k] = 1;
+      var a = Array.isArray(logs[k]) ? logs[k] : [], b = LTB[k] || [], n = Math.max(a.length, b.length), ch = false;
+      for(var i = 0; i < n; i++){
+        var x = a[i] == null ? null : a[i], y = b[i] == null ? null : b[i];
+        if(x === y) continue;
+        if(!state.lt) state.lt = {};
+        var t = state.lt[k] || (state.lt[k] = []);
+        while(t.length < i) t.push(null);
+        t[i] = sec; ch = true;
+      }
+      if(ch){ if(Array.isArray(logs[k])) LTB[k] = logs[k].slice(); else delete LTB[k]; }
+    }
+    Object.keys(logs).forEach(cmp);
+    Object.keys(LTB).forEach(cmp);
+    if(!state.custom) return;
+    var now = {};
+    (state.custom.progs || []).forEach(function(p){
+      var c = progCanon(p);
+      now[p.id] = c;
+      if(PGB[p.id] !== c) p.at = ms;
+    });
+    Object.keys(PGB).forEach(function(id){
+      if(now[id] == null){ if(!state.custom.gone) state.custom.gone = {}; state.custom.gone[id] = ms; }
+    });
+    PGB = now;
   }
 
   var state = fresh();
@@ -3067,7 +3164,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
       new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(function(txt){
         var inc = normalize(JSON.parse(txt));
-        state = mergeStates(state, inc); XPB = null; save(); render();
+        state = mergeStates(state, inc); XPB = null; ltBase(); save(); render();
         flash("Приложение переехало сюда, отметки перенесены" + (loggedIn() ? "" : ". Войди в аккаунт — они сложатся с тем, что на сервере"));
       }).catch(function(){ flash("Не получилось перенести отметки со старого адреса"); });
     } catch(e){ flash("Не получилось перенести отметки со старого адреса"); }
@@ -3968,7 +4065,8 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var xg = /^x([a-z0-9]+)-(\d+)$/.exec(key);
     if(xg){
       if(TAB !== "custom"){ TAB = "custom"; try { localStorage.setItem(TKEY, TAB); } catch(e){} }
-      state.custom.cur = xg[1]; custView[xg[1]] = +xg[2] - 1; sel = null; render();
+      var xgp = custProgById(xg[1]), xgr = xgp ? custRel(xgp, +xg[2]) : {i: +xg[2] - 1, cur: true};
+      state.custom.cur = xg[1]; custView[xg[1]] = xgr.cur ? xgr.i : null; sel = null; render();
       scrollTo(document.getElementById("card-" + key));
       return;
     }
@@ -3994,7 +4092,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var xd = /^x([a-z0-9]+)-(\d{4}-\d{2}-\d{2})$/.exec(key);
     if(xd){ var xpd = custProgById(xd[1]); return xpd ? custBuildDate(xpd, xd[2]) : null; }
     var xm = /^x([a-z0-9]+)-(\d+)$/.exec(key);
-    if(xm){ var xp = custProgById(xm[1]); return xp ? custBuild(xp, +xm[2] - 1) : null; }
+    if(xm){ var xp = custProgById(xm[1]); return xp ? custBuildAt(xp, +xm[2]) : null; }
     return null;
   }
   function itemOf(key, idx){ var d = dayOfKey(key); if(!d || d.test) return null; var a = items(d); for(var i = 0; i < a.length; i++) if(a[i].idx === idx) return a[i]; return null; }
@@ -4022,7 +4120,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var cm2 = /^([psubghjrak])[dq](\d+)$/.exec(t.key);
     var tm2 = /^t[dq](\d+)$/.exec(t.key);
     var dname = mk2 ? (MTABS[mk2[1]] || "Своя программа") + ", занятие " + mk2[2]
-      : xk ? "Своя программа, занятие " + xk[2]
+      : xk ? "Своя программа, занятие " + custNoOf(xk[1], +xk[2])
       : cm2 ? ({p: "Отжимания", s: "Приседания", u: "Турник", b: "Доска", g: "Гантели", h: "Кардио дома", j: "Скакалка", r: "Бег", a: "Пресс", k: "Пресс на турнике"})[cm2[1]] + ", тренировка " + ((+cm2[2] - 1) % CCOUNT + 1)
       : tm2 ? "Растяжка, занятие " + ((+tm2[1] - 1) % TCOUNT + 1)
       : "Тренировка";
@@ -5424,7 +5522,30 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     for(var i = 0; i < list.length; i++) if(list[i].id === state.custom.cur) return list[i];
     return list[0] || null;
   }
-  function custKey(prog, i){ return "x" + prog.id + "-" + (i + 1); }
+  // программу можно начать заново (3.17): номер занятия в ключе сквозной, prog.re — с каких номеров начинался каждый новый проход.
+  // Отметки прошлых проходов остаются на своих ключах — в истории, опыте, медалях и графиках
+  function custOff(prog){ var re = prog && prog.re; return re && re.length ? re[re.length - 1] : 0; }
+  function custKey(prog, i){ return "x" + prog.id + "-" + (custOff(prog) + i + 1); }
+  // сквозной номер из ключа → номер занятия в своём проходе (с нуля) и признак текущего прохода
+  function custRel(prog, a){
+    var re = (prog && prog.re) || [], o = 0;
+    for(var j = 0; j < re.length; j++) if(re[j] < a) o = re[j];
+    return {i: a - o - 1, cur: o === custOff(prog)};
+  }
+  function custNoOf(id, a){ var p = custProgById(id); return p ? custRel(p, a).i + 1 : a; }
+  // самый большой сквозной номер занятия, у которого есть след: отметка, время отметки, заметка или завершение
+  function custUsedTo(prog){
+    var rx = new RegExp("^x" + prog.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "-(\\d+)$"), mx = 0;
+    function see(o, has){
+      Object.keys(o || {}).forEach(function(k){ var m = rx.exec(k); if(m && +m[1] > mx && has(o[k])) mx = +m[1]; });
+    }
+    see(state.logs, function(l){ return Array.isArray(l) && l.some(function(v){ return v != null; }); });
+    see(state.times, function(v){ return !!v; });
+    see(state.fin, function(v){ return !!v; });
+    see(state.notes, function(v){ return !!v; });
+    return mx;
+  }
+  function custCanRestart(prog){ return !!prog && !custWeek(prog) && custUsedTo(prog) > custOff(prog); }
   function custProgById(id){ var l = custList(); for(var i = 0; i < l.length; i++) if(l[i].id === id) return l[i]; return null; }
   function custCount(prog){ return Math.max(1, Math.min(120, prog.count || prog.days.length * 4)); }
   // ---------- свои программы по дням недели ----------
@@ -5555,6 +5676,15 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var day = prog.days[i % prog.days.length];
     return {no: i + 1, title: day.name || ("День " + ((i % prog.days.length) + 1)), groups: custGroupsOf(day)};
   }
+  // занятие по сквозному номеру из ключа: прошлые проходы показываем целиком, даже если занятий в цикле стало меньше
+  function custBuildAt(prog, a){
+    var r = custRel(prog, a);
+    if(r.cur) return custBuild(prog, r.i);
+    if(!prog.days.length || r.i < 0) return null;
+    var day = prog.days[r.i % prog.days.length];
+    return {no: r.i + 1, title: day.name || ("День " + ((r.i % prog.days.length) + 1)), groups: custGroupsOf(day)};
+  }
+  function custAllDone(prog){ for(var i = 0; i < custCount(prog); i++) if(!custDone(prog, i)) return false; return true; }
   function custDone(prog, i){
     var w = custBuild(prog, i); if(!w) return false;
     var k = custKey(prog, i);
@@ -5682,6 +5812,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       else fallback();
     } catch(e){ fallback(); }
   }
+  var RESTART_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 3.5V8.5H8.5"/></svg>';
   var SHARE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8L12 3.5 16.5 8"/><path d="M5 12.5v6.2A1.8 1.8 0 0 0 6.8 20.5h10.4a1.8 1.8 0 0 0 1.8-1.8v-6.2"/></svg>';
   function shareHtml(p){
     var open = custShareOpen === p.id;
@@ -5841,8 +5972,23 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     h += '<button type="button" class="linkbtn alt" style="margin-top:0" data-act="imp-open">Добавить по коду</button>';
     document.getElementById("custPick").innerHTML = h;
   }
+  function custChipsEl(){
+    var el = document.getElementById("custChips");
+    if(!el){
+      var st0 = document.getElementById("custStatus");
+      el = document.createElement("div"); el.id = "custChips"; el.className = "pchips"; el.hidden = true;
+      if(st0 && st0.parentNode) st0.parentNode.insertBefore(el, st0.nextSibling);
+    }
+    return el;
+  }
+  function restartBtn(cls){
+    return '<button type="button" class="' + cls + ' rsbtn" data-act="cust-restart">' + RESTART_IC + '<span class="rs-t">Начать программу заново</span></button>';
+  }
   function renderCustStatus(){
-    var prog = custCur(), el = document.getElementById("custStatus");
+    var prog = custCur(), el = document.getElementById("custStatus"), chips = custChipsEl();
+    var canRs = custCanRestart(prog);
+    chips.hidden = !canRs;
+    chips.innerHTML = canRs ? restartBtn("pchip") : "";
     if(!prog){ el.innerHTML = "<strong>Здесь живут твои собственные программы.</strong> Выбери заготовку ниже — названия и числа потом поправишь под себя."; return; }
     if(custWeek(prog)){
       var td = custDayFor(prog, new Date()), nd = custScanDate(prog, ymdOf(new Date()), 1);
@@ -5858,7 +6004,9 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var last = 0;
     for(i = 0; i < total; i++){ var v = state.times[custKey(prog, i)]; if(v > last) last = v; }
     var h = "";
-    if(!last) h += "<strong>Занятия ещё не начинались.</strong> Отмечай подходы, нажимая на кружки.";
+    if(!last) h += prog.re && prog.re.length
+      ? "<strong>Программа начата заново.</strong> Занятия идут с первого, а пройденные остались в истории."
+      : "<strong>Занятия ещё не начинались.</strong> Отмечай подходы, нажимая на кружки.";
     else {
       var now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       var lt = new Date(last), d1 = new Date(lt.getFullYear(), lt.getMonth(), lt.getDate());
@@ -5916,6 +6064,12 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       if(nx2) h += '<div class="test"><button type="button" class="primary" data-act="cust-date" data-d="' + nx2 + '">Дальше: ' + WDFULL[wdIdx(fromYmd(nx2))] + '</button></div>';
     }
     else if(isDone && !week && i < total - 1) h += '<div class="test"><button type="button" class="primary" data-act="cust-go" data-i="' + (i + 1) + '">Дальше: занятие ' + (i + 2) + '</button></div>';
+    else if(isDone && !week && custAllDone(prog) && custCanRestart(prog)){
+      h += '<div class="cycfin"><p class="cycfin-t">🎓 Программа пройдена</p>' +
+        '<p class="hint">Все ' + total + ' ' + plural(total, ["занятие","занятия","занятий"]) + ' закрыты. Можно пройти её ещё раз: занятия начнутся с первого, ' +
+        'а пройденные останутся в истории — опыт, медали и графики сохранятся.</p>' +
+        '<div class="test"><button type="button" class="primary" data-act="cust-restart" data-sure="1">Пройти ещё раз</button></div></div>';
+    }
     work.innerHTML = h;
   }
   function tplGridHtml(cancel){
@@ -5991,7 +6145,8 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     if(!box) return;
     if(!prog || custTplOpen){ box.innerHTML = tplGridHtml(!!prog); return; }
     var week = custWeek(prog);
-    var h = shareHtml(prog) + '<div class="edrow"><label class="edwide">Название программы<input type="text" data-f="prog" data-k="name" value="' + esc(prog.name || "") + '" placeholder="Например, силовая на неделю"></label>' +
+    var h = shareHtml(prog) + (custCanRestart(prog) ? '<div class="rsbox">' + restartBtn("linkbtn") + '</div>' : "") +
+      '<div class="edrow"><label class="edwide">Название программы<input type="text" data-f="prog" data-k="name" value="' + esc(prog.name || "") + '" placeholder="Например, силовая на неделю"></label>' +
       (week ? "" : '<label>Занятий в цикле<input type="number" min="1" max="120" step="1" data-f="prog" data-k="count" value="' + custCount(prog) + '"></label>') + '</div>';
     h += '<div class="modebox"><span class="seg-label">Расписание</span><div class="seg" role="radiogroup" aria-label="Расписание программы">' +
       '<button type="button" role="radio" data-act="cust-sched" data-v="chain" aria-checked="' + (!week) + '">Цепочкой</button>' +
@@ -6391,14 +6546,26 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     if(nm.klow && !om.klow && !om.k) out.k.low = old.k.low;
     // вес тела: по каждому дню берём более позднюю правку (удаление — тоже правка)
     Object.keys(old.bw || {}).forEach(function(d){ if(!out.bw[d] || old.bw[d].at > out.bw[d].at) out.bw[d] = old.bw[d]; });
-    // отметки: объединяем, ничего не теряем
-    Object.keys(old.logs || {}).forEach(function(k){
-      var ol = old.logs[k];
-      if(!Array.isArray(ol)) return;
-      var nl = out.logs[k];
-      if(!Array.isArray(nl)){ out.logs[k] = ol.slice(); return; }
-      for(var i = 0; i < ol.length; i++) if(nl[i] == null && ol[i] != null) nl[i] = ol[i];
+    // отметки: по каждой берём более позднюю правку — убранная отметка тоже правка и из другой копии не вернётся;
+    // если время правки неизвестно ни в одной копии (отметки до 3.17), объединяем, ничего не теряя
+    var lks = {}, nlt = out.lt || {}, olt = old.lt || {}, mlt = {}, tsBy = {};
+    [out.logs, old.logs, nlt, olt].forEach(function(o){ Object.keys(o || {}).forEach(function(k){ lks[k] = 1; }); });
+    Object.keys(lks).forEach(function(k){
+      var nl = Array.isArray(out.logs[k]) ? out.logs[k] : null, ol = Array.isArray(old.logs[k]) ? old.logs[k] : null;
+      var nt = Array.isArray(nlt[k]) ? nlt[k] : [], ot = Array.isArray(olt[k]) ? olt[k] : [];
+      var n = Math.max(nl ? nl.length : 0, ol ? ol.length : 0), res = [], ts = [], i;
+      for(i = 0; i < n; i++){
+        var va = nl && nl[i] != null ? nl[i] : null, vb = ol && ol[i] != null ? ol[i] : null;
+        var ta = +nt[i] || 0, tb = +ot[i] || 0;
+        res.push(ta || tb ? (tb > ta ? vb : va) : (va != null ? va : vb));
+      }
+      var tl = Math.max(nt.length, ot.length), anyT = false;
+      for(i = 0; i < tl; i++){ var tm = Math.max(+nt[i] || 0, +ot[i] || 0); ts.push(tm || null); if(tm) anyT = true; }
+      if(anyT){ while(ts.length && ts[ts.length - 1] == null) ts.pop(); tsBy[k] = ts; }
+      if(nl || ol) out.logs[k] = res;
     });
+    [nlt, olt].forEach(function(o){ Object.keys(o).forEach(function(k){ if(tsBy[k] && !mlt[k]) mlt[k] = tsBy[k]; }); });
+    out.lt = mlt;
     Object.keys(old.times || {}).forEach(function(k){ out.times[k] = Math.max(out.times[k] || 0, old.times[k] || 0); });
     Object.keys(old.fin || {}).forEach(function(k){ if(!out.fin[k]) out.fin[k] = old.fin[k]; });
     // заметки к тренировкам: недостающие берём из другой копии
@@ -6434,10 +6601,19 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     });
     out.t.cyc = Math.max(out.t.cyc || 0, (old.t && old.t.cyc) || 0);
     out.t.hist = cycHistMerge(out.t.hist, old.t && old.t.hist);
-    // свои программы: объединяем по идентификатору
-    var byId = {};
-    (out.custom.progs || []).forEach(function(p){ byId[p.id] = true; });
-    (old.custom.progs || []).forEach(function(p){ if(!byId[p.id]) out.custom.progs.push(p); });
+    // свои программы: объединяем по идентификатору; правленную на обоих устройствах берём с более поздней правкой,
+    // удалённую не возвращаем, если её не правили уже после удаления
+    var gone = {}, pById = {}, pOrd = [];
+    [out.custom.gone, old.custom.gone].forEach(function(g){ Object.keys(g || {}).forEach(function(id){ gone[id] = Math.max(gone[id] || 0, g[id]); }); });
+    (out.custom.progs || []).forEach(function(p){ if(!pById[p.id]){ pById[p.id] = p; pOrd.push(p.id); } });
+    (old.custom.progs || []).forEach(function(p){
+      var q = pById[p.id];
+      if(!q){ pById[p.id] = p; pOrd.push(p.id); }
+      else if((p.at || 0) > (q.at || 0)) pById[p.id] = p;
+    });
+    out.custom.progs = pOrd.map(function(id){ return pById[id]; }).filter(function(p){ return !(gone[p.id] && gone[p.id] >= (p.at || 0)); });
+    Object.keys(gone).sort(function(x, y){ return gone[y] - gone[x]; }).slice(100).forEach(function(id){ delete gone[id]; });
+    out.custom.gone = gone;
     Object.keys(old.custom.mount || {}).forEach(function(tb){
       if(!out.custom.mount[tb] && old.custom.mount[tb]) out.custom.mount[tb] = old.custom.mount[tb];
     });
@@ -8843,7 +9019,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     var xd = /^x([a-z0-9]+)-(\d{4}-\d{2}-\d{2})$/.exec(key);
     if(xd){ var xp0 = custProgById(xd[1]); return (xp0 ? xp0.name : "Своя программа") + ", " + fromYmd(xd[2]).toLocaleDateString("ru-RU", {day: "numeric", month: "long"}); }
     var xk = /^x([a-z0-9]+)-(\d+)$/.exec(key);
-    if(xk){ var xp = custProgById(xk[1]); return (xp ? xp.name : "Своя программа") + ", занятие " + xk[2]; }
+    if(xk){ var xp = custProgById(xk[1]); return (xp ? xp.name : "Своя программа") + ", занятие " + custNoOf(xk[1], +xk[2]); }
     var cm = /^([psubghjrak])[dq](\d+)$/.exec(key);
     if(cm) return ({p: "Отжимания", s: "Приседания", u: "Турник", b: "Отжимания на доске", g: "Гантели", h: "Кардио дома", j: "Кардио со скакалкой", r: "Бег", a: "Пресс", k: "Пресс на турнике"})[cm[1]] + ", тренировка " + ((+cm[2] - 1) % CCOUNT + 1);
     var tm = /^t[dq](\d+)$/.exec(key);
@@ -9421,6 +9597,10 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
   // ---------- что нового ----------
   var WN_KEY = "pullups-seen-ver", WN = null;
   var NEWS = [
+    {v: 317, items: [
+      {e: "🔁", t: "Свою программу можно начать заново", d: "В разделе «Создать» у программы появилась кнопка «Начать программу заново»: занятия снова пойдут с первого. Пройденные занятия остаются в истории — опыт, медали и графики никуда не деваются, а если передумал, нажми «Отменить». Когда закрыты все занятия программы, там же появляется «Пройти ещё раз».", go: "cust-open", btn: "Открыть"},
+      {e: "🧹", t: "Убранная отметка больше не возвращается", d: "Отметка, убранная кнопкой «Не делал», могла через пару секунд вернуться с подсказкой «Подтянул отметку с другого устройства». Теперь у каждой отметки запоминается время правки, и при обмене с облаком побеждает более поздняя правка: убранная отметка остаётся убранной на всех устройствах. Удалённая программа тоже больше не возвращается."}
+    ]},
     {v: 314, items: [
       {e: "🧗", t: "Пресс на турнике — только турник", d: "В варианте «На турнике» больше нет упражнений на полу: коврик не нужен, заниматься можно хоть на работе. В круге теперь подъёмы коленей, «велосипед» в висе, косые подъёмы и подъёмы ног, в медленный день вместо «супермена» — медленные косые подъёмы, в лёгкий день вместо планки — вис с напряжённым прессом. Уже сделанные подходы остались на своих местах."}
     ]},
@@ -11426,7 +11606,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         FR.list = []; FR.inc = []; FR.out = []; FR.found = null; FR.loaded = 0; AW.list = []; AW.admin = false;
         if(PS.on) psOff(true);
         sbSaveTok(null); SB.mail = null; SB.last = 0;
-        if(wipe){ state = fresh(); week = 0; sel = null; save(); }
+        if(wipe){ state = fresh(); week = 0; sel = null; ltBase(); save(); }
         render();
         flash("Аккаунт удалён" + (wipe ? " вместе с отметками на этом устройстве" : ". Отметки на этом устройстве остались"));
       })
@@ -12570,6 +12750,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
     state.updatedAt = Math.max(Date.now(), (state.updatedAt || 0) + 1);
     if(state._miss) state._miss = {};
     clkMark();
+    ltMark();
     persistLocal();
     REV.r++; revSave();
     if(db){ clearTimeout(timer); timer = setTimeout(flush, 700); }
@@ -13181,6 +13362,29 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
       if(d5){ d5.ex.splice(+b.getAttribute("data-xi"), 1); custExOpen = null; save(); render(); flash("Упражнение убрано"); }
       return;
     }
+    if(act === "cust-restart"){
+      var rp = custCur(); if(!rp || !custCanRestart(rp)) return;
+      if(!b.getAttribute("data-sure") && !b.classList.contains("armed")){
+        var rl = b.querySelector(".rs-t") || b, rt0 = rl.textContent;
+        b.classList.add("armed"); rl.textContent = "Нажми ещё раз — начнём с занятия 1";
+        setTimeout(function(){ b.classList.remove("armed"); rl.textContent = rt0; }, 4000);
+        return;
+      }
+      var rid = rp.id, rre = (rp.re || []).slice(), rback = custV(rp);
+      // отмена возвращает прежний проход: занятия и отметки снова на месте
+      UNDO.push({label: "Программа вернулась к занятию " + (rback + 1), tab: TAB, fn: function(){
+        var p0 = custProgById(rid); if(!p0) return;
+        if(rre.length) p0.re = rre.slice(); else delete p0.re;
+        custView[rid] = rback;
+      }});
+      if(UNDO.length > 30) UNDO.shift();
+      rp.re = rre.concat([custUsedTo(rp)]);
+      custView[rid] = 0; sel = null;
+      save(); render();
+      scrollTo(document.getElementById("custStatus") && document.getElementById("custStatus").closest(".phead"));
+      flash("«" + (rp.name || "Программа") + "» начата заново: занятие 1 из " + custCount(rp) + ". Пройденное осталось в истории", true);
+      return;
+    }
     if(act === "cust-delprog"){
       if(!b.classList.contains("armed")){
         b.classList.add("armed"); b.textContent = "Точно удалить?";
@@ -13335,7 +13539,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         return;
       }
       state = fresh(); week = 0; sel = null; b.classList.remove("armed"); b.textContent = "Сбросить весь прогресс";
-      save(); render();
+      ltBase(); save(); render();
     }
   });
 
@@ -13490,7 +13694,7 @@ grant execute on function public.admin_hide(uuid, text) to authenticated;</code>
         var data = JSON.parse(r.result);
         if(!data || typeof data !== "object" || !("logs" in data)) throw new Error("bad");
         state = normalize(data); sel = null;
-        save(); render();
+        ltBase(); save(); render();
         setNote("Прогресс загружен из файла");
       } catch(e){ setNote("Файл не подошёл: выбери копию, сохранённую этой страницей"); }
       ev.target.value = "";
